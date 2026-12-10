@@ -104,10 +104,16 @@ class PaymentScreenState extends State<PaymentScreen> {
       }
     }
 
+    final String defaultUserAgent = await InAppWebViewController.getDefaultUserAgent();
+
     await browser.openUrlRequest(
       urlRequest: URLRequest(url: WebUri(selectedUrl)),
       settings: InAppBrowserClassSettings(
-        webViewSettings: InAppWebViewSettings(useShouldOverrideUrlLoading: true, useOnLoadResource: true),
+        webViewSettings: InAppWebViewSettings(
+          useShouldOverrideUrlLoading: true, useOnLoadResource: true,
+          // Razorpay hides UPI apps when the user agent carries the Android WebView marker.
+          userAgent: defaultUserAgent.replaceAll('; wv', '').replaceAll(' Version/4.0', ''),
+        ),
         browserSettings: InAppBrowserSettings(hideUrlBar: true, hideToolbarTop: GetPlatform.isAndroid),
       ),
     );
@@ -270,3 +276,7 @@ class MyInAppBrowser extends InAppBrowser {
 
 
 }
+
+// SUMMARY
+// Payment screen that opens the gateway checkout for an order, wallet top-up or subscription in an in-app browser.
+// Watches page loads to detect payment success or failure and hands unknown URL schemes to external apps.

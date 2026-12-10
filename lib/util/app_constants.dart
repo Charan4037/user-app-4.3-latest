@@ -4,7 +4,7 @@ import 'package:sixam_mart/features/language/domain/models/language_model.dart';
 import 'package:sixam_mart/util/images.dart';
 
 class AppConstants {
-  static const String appName = '6amMart';
+  static const String appName = 'New User App';
   static const double appVersion = 4.3; ///Flutter sdk 3.50.0
 
   static const String fontFamily = 'DMSans';
@@ -16,7 +16,7 @@ class AppConstants {
   static const String pusherBroadcastUrl = '/api/v1/broadcasting/user-auth';
   static const String notificationSocketAuthUri = '/broadcasting/auth';
 
-  static const String baseUrl = 'https://6ammart-admin.6amtech.com';
+  static const String baseUrl = 'https://app.sannip.com';
   static const String categoryUri = '/api/v1/categories';
   static const String topCategoriesUri = '/api/v1/categories/top';
   static const String trendingSearchesUri = '/api/v1/trending-searches';
