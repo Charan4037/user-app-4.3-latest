@@ -1,3 +1,4 @@
+import 'package:sixam_mart/helper/data_parser_helper.dart';
 class VehicleModel {
   int? id;
   String? name;
@@ -42,6 +43,22 @@ class VehicleModel {
   Brand? brand;
   Provider? provider;
   int? verifiedSeller;
+  int? bagCapacity;
+  int? driverDrivenStatus;
+  int? selfDrivenStatus;
+  double? roundWayStayCharge;
+  String? driverDiscountType;
+  double? driverDiscount;
+  String? selfDiscountType;
+  double? selfDiscount;
+  int? adminSuspended;
+  VehicleOtherCharges? otherCharges;
+  VehiclePricing? pricing;
+  VehicleTripLimits? tripLimits;
+  // The lowest rate the customer can book this vehicle at now, and which flow that rate belongs to.
+  double? startFrom;
+  double? startFromOriginal;
+  String? startFromDrivenBy;
 
   VehicleModel(
       {this.id,
@@ -103,7 +120,7 @@ class VehicleModel {
     engineCapacity = json['engine_capacity'];
     enginePower = json['engine_power'];
     seatingCapacity = json['seating_capacity'];
-    airCondition = json['air_condition'].toString() == '1';
+    airCondition = json['air_condition'] == null ? null : json['air_condition'].toString() == '1';
     fuelType = json['fuel_type'];
     transmissionType = json['transmission_type'];
     multipleVehicles = json['multiple_vehicles'];
@@ -120,7 +137,6 @@ class VehicleModel {
     status = json['status'];
     newTag = json['new_tag'];
     totalTrip = json['total_trip'];
-    // avgRating = json['avg_rating']?.toDouble();
     avgRating = json['avg_rating'] != null ? double.parse(json['avg_rating'].toString()) : 0;
     totalReviews = json['total_reviews'];
     createdAt = json['created_at'];
@@ -143,6 +159,21 @@ class VehicleModel {
         ? Provider.fromJson(json['provider'])
         : null;
     verifiedSeller = json['verified_seller'];
+    bagCapacity = DataParserHelper.parseInt(json['bag_capacity'], keepDefaultZero: false);
+    driverDrivenStatus = DataParserHelper.parseInt(json['driver_driven_status'], keepDefaultZero: false);
+    selfDrivenStatus = DataParserHelper.parseInt(json['self_driven_status'], keepDefaultZero: false);
+    roundWayStayCharge = DataParserHelper.parseDouble(json['round_way_stay_charge'], keepDefaultZero: false);
+    driverDiscountType = json['driver_discount_type'];
+    driverDiscount = DataParserHelper.parseDouble(json['driver_discount'], keepDefaultZero: false);
+    selfDiscountType = json['self_discount_type'];
+    selfDiscount = DataParserHelper.parseDouble(json['self_discount'], keepDefaultZero: false);
+    adminSuspended = DataParserHelper.parseInt(json['admin_suspended'], keepDefaultZero: false);
+    otherCharges = json['other_charges'] != null ? VehicleOtherCharges.fromJson(json['other_charges']) : null;
+    pricing = json['pricing'] != null ? VehiclePricing.fromJson(json['pricing']) : null;
+    tripLimits = json['trip_limits'] != null ? VehicleTripLimits.fromJson(json['trip_limits']) : null;
+    startFrom = DataParserHelper.parseDouble(json['start_from'], keepDefaultZero: false);
+    startFromOriginal = DataParserHelper.parseDouble(json['start_from_original'], keepDefaultZero: false);
+    startFromDrivenBy = json['start_from_driven_by'];
   }
 
   Map<String, dynamic> toJson() {
@@ -242,6 +273,9 @@ class Provider {
   List<Translations>? translations;
   List<Storage>? storage;
   int? verifiedSeller;
+  int? providerTotalVehicleCount;
+  String? address;
+  String? deliveryTime;
 
   Provider(
       {this.id,
@@ -266,7 +300,6 @@ class Provider {
     name = json['name'];
     logo = json['logo'];
     coverPhoto = json['cover_photo'];
-    // rating = json['rating'];
     if(json['rating'] != null) {
       rating = [];
       json['rating'].forEach((v) {
@@ -275,6 +308,9 @@ class Provider {
     }
     avgRating = json['avg_rating']?.toDouble();
     ratingCount = json['rating_count'];
+    providerTotalVehicleCount = json['provider_total_vehicle_count'];
+    address = json['address'];
+    deliveryTime = json['delivery_time'];
     gstStatus = json['gst_status'];
     gstCode = json['gst_code'];
     logoFullUrl = json['logo_full_url'];
@@ -438,12 +474,14 @@ class Storage {
 
   Storage.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    dataType = json['data_type'];
-    dataId = json['data_id'];
-    key = json['key'];
-    value = json['value'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
+    dataType = json['data_type']?.toString();
+    // The API sends `data_id` as an int while this field is declared String?,
+    // which threw a type error and took down the whole vehicle list with it.
+    dataId = json['data_id']?.toString();
+    key = json['key']?.toString();
+    value = json['value']?.toString();
+    createdAt = json['created_at']?.toString();
+    updatedAt = json['updated_at']?.toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -456,5 +494,90 @@ class Storage {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     return data;
+  }
+}
+class VehicleTripLimits {
+  bool status = false;
+  double? minDuration;
+  double? maxDuration;
+  double? minDistance;
+  double? maxDistance;
+
+  VehicleTripLimits.fromJson(Map<String, dynamic> json) {
+    status = json['status'] == 1 || json['status'] == true;
+    minDuration = DataParserHelper.parseDouble(json['min_duration'], keepDefaultZero: false);
+    maxDuration = DataParserHelper.parseDouble(json['max_duration'], keepDefaultZero: false);
+    minDistance = DataParserHelper.parseDouble(json['min_distance'], keepDefaultZero: false);
+    maxDistance = DataParserHelper.parseDouble(json['max_distance'], keepDefaultZero: false);
+  }
+}
+
+class VehicleOtherCharges {
+  bool customerBearsFuelCost = false;
+  bool customerBearsTollCost = false;
+  bool securityDepositStatus = false;
+  double? securityDeposit;
+  bool extraTimeChargeStatus = false;
+  String? extraTimeChargeUnit;
+  double? driverExtraTimeCharge;
+  double? selfExtraTimeCharge;
+
+  VehicleOtherCharges.fromJson(Map<String, dynamic> json) {
+    customerBearsFuelCost = json['customer_bears_fuel_cost'] == 1 || json['customer_bears_fuel_cost'] == true;
+    customerBearsTollCost = json['customer_bears_toll_cost'] == 1 || json['customer_bears_toll_cost'] == true;
+    securityDepositStatus = json['security_deposit_status'] == 1 || json['security_deposit_status'] == true;
+    securityDeposit = DataParserHelper.parseDouble(json['security_deposit'], keepDefaultZero: false);
+    extraTimeChargeStatus = json['extra_time_charge_status'] == 1 || json['extra_time_charge_status'] == true;
+    extraTimeChargeUnit = json['extra_time_charge_unit'];
+    driverExtraTimeCharge = DataParserHelper.parseDouble(json['driver_extra_time_charge'], keepDefaultZero: false);
+    selfExtraTimeCharge = DataParserHelper.parseDouble(json['self_extra_time_charge'], keepDefaultZero: false);
+  }
+}
+
+class VehiclePricing {
+  FlowPricing? driver;
+  FlowPricing? self;
+
+  VehiclePricing.fromJson(Map<String, dynamic> json) {
+    driver = json['driver'] != null ? FlowPricing.fromJson(json['driver']) : null;
+    self = json['self'] != null ? FlowPricing.fromJson(json['self']) : null;
+  }
+
+  FlowPricing? of(bool isSelfDrive) => isSelfDrive ? self : driver;
+}
+
+class FlowPricing {
+  bool bookable = false;
+  String? discountType;
+  double? discount;
+  double? tripDiscount;
+  List<TripTypePrice> types = [];
+
+  FlowPricing.fromJson(Map<String, dynamic> json) {
+    bookable = json['bookable'] ?? false;
+    discountType = json['discount_type'];
+    discount = DataParserHelper.parseDouble(json['discount'], keepDefaultZero: false);
+    tripDiscount = DataParserHelper.parseDouble(json['trip_discount'], keepDefaultZero: false);
+    types = ((json['types'] as List?) ?? []).map((type) => TripTypePrice.fromJson(type)).toList();
+  }
+
+  TripTypePrice? rateOf(String? tripType) {
+    return types.where((TripTypePrice type) => type.tripType == tripType).firstOrNull;
+  }
+}
+
+class TripTypePrice {
+  String? tripType;
+  String? drivenBy;
+  double? price;
+  double? discountedPrice;
+  int? status;
+
+  TripTypePrice.fromJson(Map<String, dynamic> json) {
+    tripType = json['trip_type'];
+    drivenBy = json['driven_by'];
+    price = DataParserHelper.parseDouble(json['price'], keepDefaultZero: false);
+    discountedPrice = DataParserHelper.parseDouble(json['discounted_price'], keepDefaultZero: false);
+    status = DataParserHelper.parseInt(json['status'], keepDefaultZero: false);
   }
 }

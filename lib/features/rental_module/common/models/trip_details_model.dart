@@ -1,4 +1,7 @@
+import 'package:sixam_mart/api/json_reader.dart';
+import 'package:sixam_mart/helper/data_parser_helper.dart';
 import 'package:sixam_mart/features/pro/domain/models/pro_active_offer_model.dart';
+import 'package:sixam_mart/features/rental_module/home/domain/models/vehicle_details_model.dart' show TripTypePrice;
 
 class TripDetailsModel {
   int? id;
@@ -20,14 +23,22 @@ class TripDetailsModel {
   String? tripStatus;
   String? paymentStatus;
   String? paymentMethod;
+  // 'pending_confirmation' while the provider has yet to confirm a cash fare; empty otherwise.
+  String? paymentActionState;
   String? transactionReference;
   double? taxAmount;
   String? taxStatus;
   double? taxPercentage;
   String? tripType;
+  String? drivenBy;
+  int? duration;
+  String? returnAt;
+  TripDeposit? deposit;
+  TripCompletionCharges? charges;
   double? additionalCharge;
   double? partiallyPaidAmount;
   double? distance;
+  String? distanceLabel;
   double? estimatedHours;
   double? refBonusAmount;
   String? canceledBy;
@@ -77,14 +88,21 @@ class TripDetailsModel {
         this.tripStatus,
         this.paymentStatus,
         this.paymentMethod,
+        this.paymentActionState,
         this.transactionReference,
         this.taxAmount,
         this.taxStatus,
         this.taxPercentage,
         this.tripType,
+        this.drivenBy,
+        this.duration,
+        this.returnAt,
+        this.deposit,
+        this.charges,
         this.additionalCharge,
         this.partiallyPaidAmount,
         this.distance,
+        this.distanceLabel,
         this.estimatedHours,
         this.refBonusAmount,
         this.canceledBy,
@@ -134,14 +152,22 @@ class TripDetailsModel {
     tripStatus = json['trip_status'];
     paymentStatus = json['payment_status'];
     paymentMethod = json['payment_method'];
+    paymentActionState = json['payment_action_state'];
     transactionReference = json['transaction_reference'];
     taxAmount = json['tax_amount']?.toDouble();
     taxStatus = json['tax_status'];
     taxPercentage = json['tax_percentage']?.toDouble();
     tripType = json['trip_type'];
+    drivenBy = json['driven_by'];
+    duration = DataParserHelper.parseInt(json['duration'], keepDefaultZero: false);
+    returnAt = json['return_at'];
+    // Null whenever the trip has no security deposit to show.
+    deposit = json['deposit'] is Map<String, dynamic> ? TripDeposit.fromJson(json['deposit']) : null;
+    charges = json['charges'] is Map<String, dynamic> ? TripCompletionCharges.fromJson(json['charges']) : null;
     additionalCharge = json['additional_charge']?.toDouble();
     partiallyPaidAmount = json['partially_paid_amount']?.toDouble();
     distance = json['distance']?.toDouble();
+    distanceLabel = json['distance_label']?.toString();
     estimatedHours = json['estimated_hours']?.toDouble();
     refBonusAmount = json['ref_bonus_amount']?.toDouble();
     canceledBy = json['canceled_by'];
@@ -211,14 +237,25 @@ class TripDetailsModel {
     data['trip_status'] = tripStatus;
     data['payment_status'] = paymentStatus;
     data['payment_method'] = paymentMethod;
+    data['payment_action_state'] = paymentActionState;
     data['transaction_reference'] = transactionReference;
     data['tax_amount'] = taxAmount;
     data['tax_status'] = taxStatus;
     data['tax_percentage'] = taxPercentage;
     data['trip_type'] = tripType;
+    data['driven_by'] = drivenBy;
+    data['duration'] = duration;
+    data['return_at'] = returnAt;
+    if (deposit != null) {
+      data['deposit'] = deposit!.toJson();
+    }
+    if (charges != null) {
+      data['charges'] = charges!.toJson();
+    }
     data['additional_charge'] = additionalCharge;
     data['partially_paid_amount'] = partiallyPaidAmount;
     data['distance'] = distance;
+    data['distance_label'] = distanceLabel;
     data['estimated_hours'] = estimatedHours;
     data['ref_bonus_amount'] = refBonusAmount;
     data['canceled_by'] = canceledBy;
@@ -334,7 +371,7 @@ class TripDetails {
         ? VehicleDetails.fromJson(json['vehicle_details'])
         : null;
     calculatedPrice = json['calculated_price']?.toDouble();
-    licensePlateNumber = json['license_plate_number'].cast<String>();
+    licensePlateNumber = JsonReader.toStringList(json['license_plate_number']);
   }
 
   Map<String, dynamic> toJson() {
@@ -375,6 +412,8 @@ class VehicleDetails {
   double? distancePrice;
   String? discountType;
   double? discountPrice;
+  double? roundWayStayCharge;
+  List<TripTypePrice>? prices;
   String? tag;
   String? documents;
   int? status;
@@ -385,7 +424,6 @@ class VehicleDetails {
   String? createdAt;
   String? updatedAt;
   int? zoneId;
-  // int? rating;
   String? thumbnailFullUrl;
   List<String>? imagesFullUrl;
   List<String>? documentsFullUrl;
@@ -414,6 +452,7 @@ class VehicleDetails {
         this.distancePrice,
         this.discountType,
         this.discountPrice,
+        this.roundWayStayCharge,
         this.tag,
         this.documents,
         this.status,
@@ -424,7 +463,6 @@ class VehicleDetails {
         this.createdAt,
         this.updatedAt,
         this.zoneId,
-        // this.rating,
         this.thumbnailFullUrl,
         this.imagesFullUrl,
         this.documentsFullUrl,
@@ -435,15 +473,20 @@ class VehicleDetails {
     name = json['name'];
     description = json['description'];
     thumbnail = json['thumbnail'];
-    images = json['images']?.toString();
+    images = json['images'];
     providerId = json['provider_id'];
     brandId = json['brand_id'];
     categoryId = json['category_id'];
-    model = json['model'];
+    // Declared `String?` but sent as numbers by some builds of the API —
+    // assigning an int straight through throws `type 'int' is not a subtype of
+    // type 'String?'` and aborts the whole trip-details parse, exactly like the
+    // `cast` crash below. Coerced rather than re-typed, so every widget reading
+    // these as strings is untouched.
+    model = JsonReader.toStr(json['model']);
     type = json['type'];
-    engineCapacity = json['engine_capacity'];
-    enginePower = json['engine_power'];
-    seatingCapacity = json['seating_capacity'];
+    engineCapacity = JsonReader.toStr(json['engine_capacity']);
+    enginePower = JsonReader.toStr(json['engine_power']);
+    seatingCapacity = JsonReader.toStr(json['seating_capacity']);
     airCondition = json['air_condition'];
     fuelType = json['fuel_type'];
     transmissionType = json['transmission_type'];
@@ -454,21 +497,26 @@ class VehicleDetails {
     distancePrice = json['distance_price']?.toDouble();
     discountType = json['discount_type'];
     discountPrice = json['discount_price']?.toDouble();
+    roundWayStayCharge = DataParserHelper.parseDouble(json['round_way_stay_charge'], keepDefaultZero: false);
+    prices = (json['prices'] as List?)?.map((price) => TripTypePrice.fromJson(price)).toList();
     tag = json['tag'];
-    documents = json['documents']?.toString();
+    documents = json['documents'];
     status = json['status'];
     newTag = json['new_tag'];
     totalTrip = json['total_trip'];
     avgRating = json['avg_rating'] != null ? double.parse(json['avg_rating'].toString()) : null;
-    // avgRating = json['avg_rating']?.toDouble();
     totalReviews = json['total_reviews'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     zoneId = json['zone_id'];
-    // rating = int.tryParse(json['rating'].toString()) ?? json['rating'];
     thumbnailFullUrl = json['thumbnail_full_url'];
-    imagesFullUrl = json['images_full_url'].cast<String>();
-    documentsFullUrl = json['documents_full_url'].cast<String>();
+    // `get-trip-details` no longer sends either of these on `vehicle_details` —
+    // it returns the raw `images` / `documents` entries instead. `.cast<String>()`
+    // on the resulting null threw NoSuchMethodError and aborted the whole
+    // TripDetailsModel parse, so the screen the booking flow had just navigated
+    // to came up empty.
+    imagesFullUrl = JsonReader.toStringList(json['images_full_url']);
+    documentsFullUrl = JsonReader.toStringList(json['documents_full_url']);
   }
 
   Map<String, dynamic> toJson() {
@@ -496,6 +544,7 @@ class VehicleDetails {
     data['distance_price'] = distancePrice;
     data['discount_type'] = discountType;
     data['discount_price'] = discountPrice;
+    data['round_way_stay_charge'] = roundWayStayCharge;
     data['tag'] = tag;
     data['documents'] = documents;
     data['status'] = status;
@@ -506,7 +555,6 @@ class VehicleDetails {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['zone_id'] = zoneId;
-    // data['rating'] = this.rating;
     data['thumbnail_full_url'] = thumbnailFullUrl;
     data['images_full_url'] = imagesFullUrl;
     data['documents_full_url'] = documentsFullUrl;
@@ -681,8 +729,6 @@ class Vehicles {
   String? thumbnail;
   String? thumbnailFullUrl;
   List<String>? imagesFullUrl;
-  // List<Null>? documentsFullUrl;
-  // List<Null>? storage;
 
   Vehicles(
       {this.id,
@@ -690,8 +736,6 @@ class Vehicles {
         this.thumbnail,
         this.thumbnailFullUrl,
         this.imagesFullUrl,
-        // this.documentsFullUrl,
-        // this.storage
       });
 
   Vehicles.fromJson(Map<String, dynamic> json) {
@@ -705,18 +749,6 @@ class Vehicles {
         imagesFullUrl!.add(v);
       });
     }
-    // if (json['documents_full_url'] != null) {
-    //   documentsFullUrl = <Null>[];
-    //   json['documents_full_url'].forEach((v) {
-    //     documentsFullUrl!.add(new Null.fromJson(v));
-    //   });
-    // }
-    // if (json['storage'] != null) {
-    //   storage = <Null>[];
-    //   json['storage'].forEach((v) {
-    //     storage!.add(new Null.fromJson(v));
-    //   });
-    // }
   }
 
   Map<String, dynamic> toJson() {
@@ -729,13 +761,100 @@ class Vehicles {
       data['images_full_url'] =
           imagesFullUrl!.map((v) => v).toList();
     }
-    // if (this.documentsFullUrl != null) {
-    //   data['documents_full_url'] =
-    //       this.documentsFullUrl!.map((v) => v.toJson()).toList();
-    // }
-    // if (this.storage != null) {
-    //   data['storage'] = this.storage!.map((v) => v.toJson()).toList();
-    // }
+    return data;
+  }
+}
+
+class TripCompletionCharges {
+  double? fuelCost;
+  double? tollCost;
+  int? extraTimeMinutes;
+  double? extraTimeCharge;
+
+  TripCompletionCharges({this.fuelCost, this.tollCost, this.extraTimeMinutes, this.extraTimeCharge});
+
+  // Settled when the trip completes, and already added into the trip amount by then.
+  TripCompletionCharges.fromJson(Map<String, dynamic> json) {
+    fuelCost = DataParserHelper.parseDouble(json['fuel_cost']);
+    tollCost = DataParserHelper.parseDouble(json['toll_cost']);
+    extraTimeMinutes = DataParserHelper.parseInt(json['extra_time_minutes']);
+    extraTimeCharge = DataParserHelper.parseDouble(json['extra_time_charge']);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['fuel_cost'] = fuelCost;
+    data['toll_cost'] = tollCost;
+    data['extra_time_minutes'] = extraTimeMinutes;
+    data['extra_time_charge'] = extraTimeCharge;
+    return data;
+  }
+}
+
+class TripDeposit {
+  double? amount;
+  String? status;
+  String? paymentMethod;
+  bool? claimable;
+  int? processingDays;
+  bool? walletClaimOption;
+  bool? offlineClaimOption;
+  String? claimMethod;
+  String? claimMethodName;
+  double? refundedAmount;
+  double? deductionAmount;
+  String? deductionReason;
+
+  TripDeposit({this.amount, this.status, this.paymentMethod, this.claimable, this.processingDays,
+    this.walletClaimOption, this.offlineClaimOption, this.claimMethod, this.claimMethodName,
+    this.refundedAmount, this.deductionAmount, this.deductionReason});
+
+  // `unpaid` until it is settled, then `paid`, `claimed` once the customer asks for it back and
+  // `settled` when that is approved.
+  bool get isUnpaid => status == 'unpaid';
+
+  bool get isClaimed => status == 'claimed';
+
+  bool get isSettled => status == 'settled';
+
+  // Kept back from an approved claim, and always explained by a reason when there is any.
+  bool get hasDeduction => (deductionAmount ?? 0) > 0;
+
+  // What the customer actually gets back once anything withheld is taken off.
+  double get payoutAmount => hasDeduction ? (refundedAmount ?? 0) : (amount ?? 0);
+
+  // Claimable once the trip is over with the fare paid, or cancelled, and the money is still held.
+  bool get isClaimable => (claimable ?? false) && ((walletClaimOption ?? false) || (offlineClaimOption ?? false));
+
+  TripDeposit.fromJson(Map<String, dynamic> json) {
+    amount = DataParserHelper.parseDouble(json['amount']);
+    status = json['status'];
+    paymentMethod = json['payment_method'];
+    claimable = json['claimable'] == true;
+    processingDays = DataParserHelper.parseInt(json['processing_days'], keepDefaultZero: false);
+    walletClaimOption = json['claim_options'] is Map && json['claim_options']['wallet'] == true;
+    offlineClaimOption = json['claim_options'] is Map && json['claim_options']['offline'] == true;
+    if(json['claim'] is Map) {
+      claimMethod = json['claim']['method'];
+      claimMethodName = json['claim']['method_name'];
+      refundedAmount = DataParserHelper.parseDouble(json['claim']['refunded_amount']);
+      deductionAmount = DataParserHelper.parseDouble(json['claim']['deduction_amount']);
+      deductionReason = json['claim']['deduction_reason'];
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['amount'] = amount;
+    data['status'] = status;
+    data['payment_method'] = paymentMethod;
+    data['claimable'] = claimable;
+    data['processing_days'] = processingDays;
+    data['claim_options'] = <String, dynamic>{'wallet': walletClaimOption, 'offline': offlineClaimOption};
+    data['claim'] = <String, dynamic>{
+      'method': claimMethod, 'method_name': claimMethodName, 'refunded_amount': refundedAmount,
+      'deduction_amount': deductionAmount, 'deduction_reason': deductionReason,
+    };
     return data;
   }
 }
@@ -913,7 +1032,7 @@ class Storage {
   Storage.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     dataType = json['data_type'];
-    dataId = json['data_id'];
+    dataId = json['data_id']?.toString();
     key = json['key'];
     value = json['value'];
     createdAt = json['created_at'];
@@ -932,3 +1051,7 @@ class Storage {
     return data;
   }
 }
+
+// SUMMARY
+// A booked rental trip as the API returns it: amounts, discounts, schedule, locations, deposit,
+// completion charges and each booked vehicle as it was when booked, including its round trip stay charge.
