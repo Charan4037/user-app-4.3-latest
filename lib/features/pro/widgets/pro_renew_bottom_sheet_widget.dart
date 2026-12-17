@@ -70,7 +70,7 @@ class ProRenewBottomSheetWidget extends StatelessWidget {
                 Get.toNamed(RouteHelper.getSubscriptionPlanRoute());
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xffA16BFF),
+                backgroundColor: Theme.of(context).primaryColor,
                 padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
                 elevation: 0,

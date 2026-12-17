@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
@@ -35,31 +36,26 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeExtremeLarge),
-      clipBehavior: Clip.antiAliasWithSaveLayer,
+    final ProfileTokens t = ProfileTokens.of(context);
+
+    return DialogFrame(
+      padding: EdgeInsets.zero,
       child: GetBuilder<OrderController>(builder: (orderController) {
-        return SizedBox(
-          width: 500,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+        return Column(mainAxisSize: MainAxisSize.min, children: [
 
             Container(
-              width: 500,
-              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+              width: double.infinity,
+              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.divider))),
+              child: Text(
+                'select_cancellation_reasons'.tr, textAlign: TextAlign.center,
+                style: robotoBold.copyWith(color: t.text, fontSize: Dimensions.fontSizeLarge),
               ),
-              child: Column(children: [
-                Text('select_cancellation_reasons'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              ]),
             ),
 
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
 
                   orderController.orderCancelReasons != null ? orderController.orderCancelReasons!.isNotEmpty ? Flexible(
@@ -74,10 +70,10 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
                           },
                           title: Row(
                             children: [
-                              Icon(orderController.orderCancelReasons![index].reason == orderController.cancelReason ? Icons.radio_button_checked : Icons.radio_button_off, color: Theme.of(context).primaryColor, size: 18),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                              Icon(orderController.orderCancelReasons![index].reason == orderController.cancelReason ? Icons.radio_button_checked : Icons.radio_button_off, color: t.brand, size: 22),
+                              const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                              Flexible(child: Text(orderController.orderCancelReasons![index].reason!, style: robotoRegular, maxLines: 3, overflow: TextOverflow.ellipsis)),
+                              Flexible(child: Text(orderController.orderCancelReasons![index].reason!, style: robotoRegular.copyWith(color: t.text), maxLines: 3, overflow: TextOverflow.ellipsis)),
                             ],
                           ),
                         );
@@ -88,7 +84,7 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
 
                   Text(
                     'comments'.tr,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -107,17 +103,12 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
             ),
 
             Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: !orderController.isLoading ? Row(children: [
-                Expanded(child: CustomButton(
-                  buttonText: 'cancel'.tr, color: Theme.of(context).disabledColor, radius: 50,
-                  onPressed: () => Get.back(),
-                )),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(child: CustomButton(
-                  buttonText: 'submit'.tr,  radius: 50,
-                  onPressed: () {
+              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+              child: !orderController.isLoading ? DialogButtons(
+                secondaryText: 'cancel'.tr,
+                onSecondary: Get.back,
+                primaryText: 'submit'.tr,
+                onPrimary: () {
                     if((orderController.cancelReason != '' && orderController.cancelReason != null) || commentController.text.isNotEmpty){
 
                       orderController.cancelOrder(orderID: widget.orderId!, reason: orderController.cancelReason, isParcel: false, comment: commentController.text.trim()).then((success) {
@@ -138,11 +129,9 @@ class _CancellationDialogueWidgetState extends State<CancellationDialogueWidget>
                       }
                     }
                   },
-                )),
-              ]) : const Center(child: CircularProgressIndicator()),
+              ) : const Center(child: CircularProgressIndicator()),
             ),
-          ]),
-        );
+          ]);
       }),
     );
   }

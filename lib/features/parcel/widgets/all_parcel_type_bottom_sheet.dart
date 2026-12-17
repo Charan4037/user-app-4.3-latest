@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/features/parcel/widgets/bottom_sheet_header_widget.dart';
 import 'package:sixam_mart/features/parcel/widgets/parcel_category_card_widget.dart';
@@ -17,7 +18,7 @@ class AllParcelTypeBottomSheet extends StatelessWidget {
       width: 550,
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: ProfileTokens.of(context).dialogSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       child: GetBuilder<ParcelController>(builder: (parcelController) {
@@ -29,14 +30,9 @@ class AllParcelTypeBottomSheet extends StatelessWidget {
 
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
               child: GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isDesktop ? 3 : 2,
-                  crossAxisSpacing: Dimensions.paddingSizeSmall,
-                  mainAxisSpacing: Dimensions.paddingSizeSmall,
-                  mainAxisExtent: 90,
-                ),
+                gridDelegate: ParcelCategoryCardWidget.gridDelegate(isDesktop),
                 itemCount: categories.length,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -62,3 +58,6 @@ class AllParcelTypeBottomSheet extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Bottom sheet listing every parcel type as a card grid; tapping one starts the send flow for it.

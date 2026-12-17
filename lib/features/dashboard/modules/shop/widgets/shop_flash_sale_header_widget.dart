@@ -22,8 +22,7 @@ class _ShopFlashSaleHeaderWidgetState extends State<ShopFlashSaleHeaderWidget> {
   Widget build(BuildContext context) {
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final double cardWidth = math.max(100, viewportWidth * 0.35);
-    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final double cardHeight = cardWidth + Dimensions.paddingSizeDefault + 130 * textScale;
+    final double cardHeight = FoodItemCard.heightFor(cardWidth);
 
     return GetBuilder<FlashSaleController>(builder: (flashSaleController) {
       if (flashSaleController.flashSaleModel == null) {

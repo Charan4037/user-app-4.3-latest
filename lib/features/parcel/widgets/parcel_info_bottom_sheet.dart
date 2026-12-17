@@ -1,6 +1,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/custom_bottom_sheet_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
@@ -142,9 +143,9 @@ class _ParcelInfoBottomSheetState extends State<ParcelInfoBottomSheet> {
     return Container(
       width: Dimensions.webMaxWidth,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: ProfileTokens.of(context).dialogSurface,
         borderRadius: ResponsiveHelper.isMobile(context)
-            ? const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge))
+            ? const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge + 4))
             : const BorderRadius.all(Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -291,39 +292,35 @@ class _SheetHeader extends StatelessWidget {
         Dimensions.paddingSizeSmall,
         Dimensions.paddingSizeDefault,
       ),
-      child: Stack(alignment: Alignment.center, children: [
+      child: Column(children: [
         if (showDragHandle)
           Container(
             height: 4,
             width: 36,
+            margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
             decoration: BoxDecoration(
-              color: Theme.of(context).disabledColor.withValues(alpha: 0.6),
+              color: Theme.of(context).disabledColor.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-            child: Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
+        Row(children: [
+          Container(
+            width: 4, height: 18,
+            margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(2)),
           ),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: GestureDetector(
+          Expanded(child: Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text))),
+          GestureDetector(
             onTap: onClose,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.close, size: 16, color: Theme.of(context).disabledColor),
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(color: ProfileTokens.of(context).fieldFill, shape: BoxShape.circle),
+              child: Icon(Icons.close, size: 18, color: ProfileTokens.of(context).textSecondary),
             ),
           ),
-        ),
+        ]),
       ]),
     );
   }
@@ -342,18 +339,19 @@ class _AddressRow extends StatelessWidget {
       onTap: onEdit,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall,
-        ),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.4), width: 0.7),
+          color: Theme.of(context).primaryColor.withValues(alpha: ProfileTokens.of(context).dark ? 0.16 : 0.06),
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.35)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Icon(Icons.location_on_outlined, size: 18, color: Theme.of(context).disabledColor),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Container(
+            height: 34, width: 34,
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor, shape: BoxShape.circle),
+            child: Icon(isSender ? Icons.my_location_rounded : Icons.location_on_rounded, size: 18, color: Colors.white),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall + 2),
           Expanded(
             child: GetBuilder<ParcelController>(builder: (parcelController) {
               final String addressText = isSender
@@ -362,22 +360,17 @@ class _AddressRow extends StatelessWidget {
               final bool empty = addressText.trim().isEmpty;
               return Text(
                 empty ? 'select_from_map'.tr : addressText,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(
+                style: robotoMedium.copyWith(
                   fontSize: Dimensions.fontSizeSmall,
-                  color: empty
-                      ? Theme.of(context).hintColor
-                      : Theme.of(context).textTheme.bodyLarge?.color,
+                  color: empty ? ProfileTokens.of(context).textMuted : ProfileTokens.of(context).text,
                 ),
               );
             }),
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
-          Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-            child: Icon(Icons.edit_outlined, size: 18, color: Theme.of(context).primaryColor),
-          ),
+          Icon(Icons.edit_outlined, size: 18, color: Theme.of(context).primaryColor),
         ]),
       ),
     );
@@ -397,9 +390,9 @@ class _LabeledField extends StatelessWidget {
       Text.rich(TextSpan(children: [
         TextSpan(
           text: label,
-          style: robotoRegular.copyWith(
+          style: robotoBold.copyWith(
             fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
+            color: ProfileTokens.of(context).text,
           ),
         ),
         if (required)

@@ -221,7 +221,7 @@ class _ForgetPassNewScreenState extends State<ForgetPassNewScreen> {
                   style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color),
                 ),
                 TextSpan(
-                  text: 'login_in'.tr, style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.underline),
+                  text: 'login_in'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.underline),
                   recognizer: TapGestureRecognizer()
                     ..onTap = () => Get.back(),
                 ),

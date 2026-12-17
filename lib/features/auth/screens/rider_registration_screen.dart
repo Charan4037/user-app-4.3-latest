@@ -1,3 +1,4 @@
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'dart:io';
 
 import 'package:country_code_picker/country_code_picker.dart';
@@ -360,7 +361,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
                                         Text(
                                           'click_to_add'.tr,
-                                          style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                                         ),
                                       ]),
                                     ),
@@ -623,7 +624,7 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
                                               Text(
                                                 'click_to_add'.tr,
-                                                style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                                                style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                                               ),
                                             ]),
                                           ),
@@ -1324,16 +1325,12 @@ class _RiderRegistrationScreenState extends State<RiderRegistrationScreen> {
 
   Widget sectionCard({required String title, required Widget child}) {
     return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+          Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
           child,
         ],

@@ -22,90 +22,130 @@ class TopPicksNearYouWidget extends StatelessWidget {
   final bool? isFeatured;
   final bool isVerifiedStore;
   final double? height;
-  const TopPicksNearYouWidget({super.key,
-    required this.title, this.isQuick = false, this.subTitle, this.isNearYou = false, this.isRecommended = false,
-    this.isFeatured = false, this.isVerifiedStore = false, this.height,
+  const TopPicksNearYouWidget({
+    super.key,
+    required this.title,
+    this.isQuick = false,
+    this.subTitle,
+    this.isNearYou = false,
+    this.isRecommended = false,
+    this.isFeatured = false,
+    this.isVerifiedStore = false,
+    this.height,
   });
-
 
   @override
   Widget build(BuildContext context) {
-    if (isVerifiedStore && !(Get.find<SplashController>().configModel?.verifiedStoreStatus ?? false)) {
+    if (isVerifiedStore &&
+        !(Get.find<SplashController>().configModel?.verifiedStoreStatus ??
+            false)) {
       return const SizedBox();
     }
 
     final double cardWidth = MediaQuery.sizeOf(context).width * 0.80;
     final double imageHeight = cardWidth * 0.46;
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final double sectionHeight = imageHeight + ((height ?? 90) + (isFeatured! ? 0 : 22)) * textScale;
+    final double sectionHeight =
+        imageHeight + ((height ?? 90) + (isFeatured! ? 0 : 22)) * textScale + 4;
 
-    return GetBuilder<StoreController>(builder: (storeController) {
-      final List<Store>? storeList = isRecommended ? storeController.recommendedStoreList
-          : isNearYou ? storeController.topOfferStoreList
-          : isFeatured! ? storeController.featuredStoreList
-          : isVerifiedStore ? storeController.verifiedStoreList
-          : storeController.latestStoreList;
+    return GetBuilder<StoreController>(
+      builder: (storeController) {
+        final List<Store>? storeList = isRecommended
+            ? storeController.recommendedStoreList
+            : isNearYou
+            ? storeController.topOfferStoreList
+            : isFeatured!
+            ? storeController.featuredStoreList
+            : isVerifiedStore
+            ? storeController.verifiedStoreList
+            : storeController.latestStoreList;
 
-      if (storeList != null && storeList.isEmpty) return const SizedBox();
+        if (storeList != null && storeList.isEmpty) return const SizedBox();
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Row(children: [
-                if(isQuick) ...[
-                  Image.asset(Images.quickDelivery, height: 24),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                ],
-
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TitleWidget(title: title),
-                    if(subTitle != null) Text(subTitle!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),)
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Dimensions.paddingSizeDefault,
+              ),
+              child: Row(
+                children: [
+                  if (isQuick) ...[
+                    Image.asset(Images.quickDelivery, height: 24),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
                   ],
-                ),
-            ]),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          SizedBox(
-            height: sectionHeight,
-            child: storeList == null
-                ? _FeaturedShimmer(cardWidth: cardWidth, imageHeight: imageHeight)
-                : ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                    itemCount: storeList.length > 10 ? 10 : storeList.length,
-                    separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),
-                    itemBuilder: (context, index) => FeaturedStoreCard(
-                      data: storeList[index],
-                      width: cardWidth,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TitleWidget(title: title),
+                      if (subTitle != null)
+                        Text(
+                          subTitle!,
+                          style: robotoRegular.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: Theme.of(context).disabledColor,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            SizedBox(
+              height: sectionHeight,
+              child: storeList == null
+                  ? _FeaturedShimmer(
+                      cardWidth: cardWidth,
                       imageHeight: imageHeight,
-                      isQuick: isQuick,
-                      isFeatured: isFeatured,
-                      onTap: () {
-                        if(Get.find<SplashController>().moduleList != null) {
-                          for(ModuleModel module in Get.find<SplashController>().moduleList!) {
-                            if(module.id == storeList[index].moduleId) {
-                              Get.find<SplashController>().setModule(module);
-                              break;
+                    )
+                  : ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Dimensions.paddingSizeDefault,
+                      ),
+                      itemCount: storeList.length > 10 ? 10 : storeList.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: Dimensions.paddingSizeDefault),
+                      itemBuilder: (context, index) => FeaturedStoreCard(
+                        data: storeList[index],
+                        width: cardWidth,
+                        imageHeight: imageHeight,
+                        isQuick: isQuick,
+                        isFeatured: isFeatured,
+                        onTap: () {
+                          if (Get.find<SplashController>().moduleList != null) {
+                            for (ModuleModel module
+                                in Get.find<SplashController>().moduleList!) {
+                              if (module.id == storeList[index].moduleId) {
+                                Get.find<SplashController>().setModule(module);
+                                break;
+                              }
                             }
                           }
-                        }
-                        Get.toNamed(
-                          RouteHelper.getStoreRoute(id: storeList[index].id, page: isFeatured! ? 'module' : 'store_new', slug: storeList[index].slug ?? ''),
-                          arguments: StoreScreen(store: storeList[index], fromModule: isFeatured! ? true : false),
-                        );
-                      },
+                          Get.toNamed(
+                            RouteHelper.getStoreRoute(
+                              id: storeList[index].id,
+                              page: isFeatured! ? 'module' : 'store_new',
+                              slug: storeList[index].slug ?? '',
+                            ),
+                            arguments: StoreScreen(
+                              store: storeList[index],
+                              fromModule: isFeatured! ? true : false,
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-          ),
-        ],
-      );
-    });
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -119,9 +159,12 @@ class _FeaturedShimmer extends StatelessWidget {
     return ListView.separated(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeDefault,
+      ),
       itemCount: 5,
-      separatorBuilder: (context, index) => const SizedBox(width: Dimensions.paddingSizeDefault),
+      separatorBuilder: (context, index) =>
+          const SizedBox(width: Dimensions.paddingSizeDefault),
       itemBuilder: (context, index) => Container(
         width: cardWidth,
         decoration: BoxDecoration(
@@ -130,28 +173,51 @@ class _FeaturedShimmer extends StatelessWidget {
         ),
         child: Shimmer(
           duration: const Duration(seconds: 2),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              height: imageHeight,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: imageHeight,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                ),
               ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(height: 14, width: cardWidth * 0.6, color: Colors.grey[300]),
-                const SizedBox(height: 8),
-                Container(height: 10, width: cardWidth * 0.8, color: Colors.grey[300]),
-                const SizedBox(height: 8),
-                Container(height: 10, width: cardWidth * 0.5, color: Colors.grey[300]),
-              ]),
-            ),
-          ]),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeSmall,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 14,
+                      width: cardWidth * 0.6,
+                      color: Colors.grey[300],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 10,
+                      width: cardWidth * 0.8,
+                      color: Colors.grey[300],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 10,
+                      width: cardWidth * 0.5,
+                      color: Colors.grey[300],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+// SUMMARY
+// Horizontal "Top Picks Near You" strip on the Food home. Shows nearby stores as bordered cards sized to their content so nothing overflows.

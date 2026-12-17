@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/dashboard/widgets/quick_filters_widget.dart';
 import 'package:sixam_mart/features/dashboard/widgets/search_widget.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -43,16 +44,21 @@ class SearchAndQuickFilterWidget extends StatelessWidget {
         child: Center(
           child: Container(
             width: Dimensions.webMaxWidth,
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+            padding: EdgeInsets.only(bottom: isPinned ? Dimensions.paddingSizeSmall : 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                Container(
+                  width: double.infinity,
+                  decoration: isPinned ? null : BoxDecoration(
+                    color: ProfileTokens.of(context).headerColor,
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusExtraLarge * 1.2)),
+                  ),
+                  padding: EdgeInsets.fromLTRB(
                     Dimensions.paddingSizeDefault,
-                    Dimensions.paddingSizeDefault + 7,
+                    isPinned ? Dimensions.paddingSizeDefault + 7 : Dimensions.paddingSizeSmall + 2,
                     Dimensions.paddingSizeDefault,
-                    0,
+                    isPinned ? 0 : Dimensions.paddingSizeDefault + 5,
                   ),
                   child: SearchNewWidget(isPinnedStyle: isPinned, isHomeModule: isHomeModule),
                 ),
@@ -91,3 +97,6 @@ class SearchAndQuickFilterWidget extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Search strip under the home header. Shows the search bar inside a brand-coloured block with rounded bottom corners, followed by the quick filters; when pinned it keeps the plain card look.

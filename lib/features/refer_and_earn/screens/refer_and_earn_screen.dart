@@ -22,6 +22,8 @@ import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
+import 'package:sixam_mart/common/widgets/profile_icon_tile_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/web_page_title_widget.dart';
 
 class ReferAndEarnScreen extends StatefulWidget {
@@ -59,6 +61,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
+    final ProfileTokens t = ProfileTokens.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -70,11 +73,12 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
           Get.back();
         }
       },
-      child: SafeArea(
-        child: Scaffold(
+      child: Scaffold(
+          backgroundColor: t.page,
           endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
           appBar: CustomAppBar(
             title: 'refer_and_earn'.tr,
+            backgroundColor: t.card,
             onBackPressed: () {
               if(Get.find<SplashController>().deeplinkRoute != null) {
                 Get.find<SplashController>().setDeeplink(null);
@@ -89,13 +93,17 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                 onTap: () {
                   Get.bottomSheet(const BottomSheetForMobile());
                 },
-                child: Image.asset(Images.commentInfo, height: 25),
+                child: Image.asset(Images.commentInfo, height: 25, color: t.brand),
               ),
             ),
           ),
           body: ExpandableBottomSheet(
             background: isLoggedIn ? SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: ResponsiveHelper.isDesktop(context) ? 0 : Dimensions.paddingSizeLarge),
+              padding: EdgeInsets.only(
+                left: ResponsiveHelper.isDesktop(context) ? 0 : Dimensions.paddingSizeLarge,
+                right: ResponsiveHelper.isDesktop(context) ? 0 : Dimensions.paddingSizeLarge,
+                bottom: MediaQuery.paddingOf(context).bottom + Dimensions.paddingSizeLarge,
+              ),
               child: Column(
                 children: [
                   WebScreenTitleWidget(title: 'refer_and_earn'.tr ),
@@ -114,12 +122,8 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                             const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                             Container(
-                              width: 600,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 5))],
-                              ),
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              decoration: t.cardDecoration(),
                               padding: EdgeInsets.all(ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
                               margin: EdgeInsets.symmetric(horizontal: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0),
                               child: Column(children: [
@@ -138,7 +142,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                 ]),
                                 ResponsiveHelper.isDesktop(context) ? const SizedBox() : const SizedBox(height: 40),
 
-                                Text('invite_friends_and_business'.tr , style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge), textAlign: TextAlign.center),
+                                Text('invite_friends_and_business'.tr , style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: t.text), textAlign: TextAlign.center),
                                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
                                 ResponsiveHelper.isDesktop(context) ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -153,19 +157,19 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                 ]) : const SizedBox(),
                                 ResponsiveHelper.isDesktop(context) ?  const SizedBox(height: 40) : const SizedBox(),
 
-                                ResponsiveHelper.isDesktop(context) ? const SizedBox() : Text('copy_your_code_share_it_with_your_friends'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center),
+                                ResponsiveHelper.isDesktop(context) ? const SizedBox() : Text('copy_your_code_share_it_with_your_friends'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary), textAlign: TextAlign.center),
                                 ResponsiveHelper.isDesktop(context) ? const SizedBox() : const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                                 ResponsiveHelper.isDesktop(context) ? Align(
                                   alignment: Alignment.topLeft,
                                   child: Text('your_personal_code'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center),
                                 ) : const SizedBox(),
-                                ResponsiveHelper.isDesktop(context) ? const SizedBox() : Text('your_personal_code'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor), textAlign: TextAlign.center),
+                                ResponsiveHelper.isDesktop(context) ? const SizedBox() : Text('your_personal_code'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textMuted), textAlign: TextAlign.center),
                                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
                                 DottedBorder(
                                   options: RoundedRectDottedBorderOptions(
-                                    color: Colors.blueAccent,
+                                    color: t.brand,
                                     strokeWidth: 1,
                                     strokeCap: StrokeCap.butt,
                                     dashPattern: const [8, 5],
@@ -180,7 +184,8 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                           padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge),
                                           child: Text(
                                             profileController.userInfoModel != null ? profileController.userInfoModel!.refCode ?? '' : '',
-                                            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
+                                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text),
+                                            maxLines: 1, overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
@@ -193,10 +198,10 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                         },
                                         child: Container(
                                           alignment: Alignment.center,
-                                          decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular( ResponsiveHelper.isDesktop(context) ? Dimensions.radiusDefault : 50)),
+                                          decoration: BoxDecoration(color: t.brand, borderRadius: BorderRadius.circular( ResponsiveHelper.isDesktop(context) ? Dimensions.radiusDefault : 50)),
                                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
                                           margin: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                          child: Text('copy'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeDefault)),
+                                          child: Text('copy'.tr, style: robotoMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault)),
                                         ),
                                       ),
                                     ]) : const CircularProgressIndicator(),
@@ -218,15 +223,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                         ),
                                       );
                                     },
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Theme.of(context).cardColor,
-                                        boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: 0.2), blurRadius: 5)],
-                                      ),
-                                      padding: const EdgeInsets.all(7),
-                                      child: const Icon(Icons.share),
-                                    ),
+                                    child: const ProfileIconTile(icon: Icons.share_outlined, size: 48),
                                   )
                                 ]),
                               ]),
@@ -253,7 +250,10 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
             expandableContent: const SizedBox(),
           ),
         ),
-      ),
     );
   }
 }
+
+// SUMMARY
+// Refer and earn page. Shows the customer's referral code with copy and share buttons and how much one referral
+// earns, with an info sheet in the app bar and the signed-out state.

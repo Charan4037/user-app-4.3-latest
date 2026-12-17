@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/title_widget.dart';
 import 'package:sixam_mart/features/bundle/controllers/bundle_controller.dart';
 import 'package:sixam_mart/features/bundle/domain/models/bundle_model.dart';
 import 'package:sixam_mart/features/bundle/widgets/bundle_card_widget.dart';
 import 'package:sixam_mart/util/dimensions.dart';
-import 'package:sixam_mart/util/styles.dart';
 
 class BundleSectionWidget extends StatelessWidget {
   const BundleSectionWidget({super.key});
@@ -25,7 +25,7 @@ class BundleSectionWidget extends StatelessWidget {
 
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-          child: Text('bundle_items'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+          child: TitleWidget(title: 'bundle_items'.tr),
         ),
         const SizedBox(height: Dimensions.paddingSizeDefault),
 
@@ -44,3 +44,6 @@ class BundleSectionWidget extends StatelessWidget {
     });
   }
 }
+
+// SUMMARY
+// Home section that lists bundle offers in a horizontal row under a shared section heading.

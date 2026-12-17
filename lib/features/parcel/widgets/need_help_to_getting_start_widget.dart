@@ -19,8 +19,6 @@ class NeedHelpToGettingStartWidget extends StatelessWidget {
           builder: (_) => const EasiestWayToGetServicesBottomSheet(),
         );
       },
-      beginColor: Colors.blueAccent.withAlpha(50),
-      endColor: Colors.blueAccent.withAlpha(20),
       title: 'need_help_to_getting_started'.tr,
       subTitle: 'take_a_quick_tour_to_see_how_it_works'.tr,
       image: Images.bookIcon,

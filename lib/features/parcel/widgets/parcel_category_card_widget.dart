@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -20,83 +21,89 @@ class ParcelCategoryCardWidget extends StatelessWidget {
     this.onTap,
   });
 
-  static const List<Color> _categoryColors = [
-    Color(0xFFFCEFC9),
-    Color(0xFFE5E9F5),
-    Color(0xFFD9EAD8),
-    Color(0xFFFAD9DD),
+  static const List<Color> _accents = [
+    Color(0xFFF2A900),
+    Color(0xFF5C6BC0),
+    Color(0xFF2E9E6B),
+    Color(0xFFD94B63),
   ];
 
-  static const Color _extraColor = Color(0xFFEEEEEE);
-
-  /// The pastel a card at [index] is painted with. The first four each get their
-  /// own; everything past them shares [_extraColor].
-  ///
-  /// Deliberately not part of the loading state — the skeleton draws one neutral
-  /// tile, so a half-loaded section never looks like finished content.
-  static Color _backgroundFor(int index) {
-    if (index < _categoryColors.length) {
-      return _categoryColors[index];
-    }
-    return _extraColor;
-  }
+  static SliverGridDelegateWithFixedCrossAxisCount gridDelegate(bool isDesktop) =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: isDesktop ? 3 : 2,
+        crossAxisSpacing: isDesktop ? Dimensions.paddingSizeLarge : Dimensions.paddingSizeSmall + 2,
+        mainAxisSpacing: isDesktop ? Dimensions.paddingSizeLarge : Dimensions.paddingSizeSmall + 2,
+        mainAxisExtent: isDesktop ? 170 : 158,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color accent = _accents[colorIndex % _accents.length];
+
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: _backgroundFor(colorIndex),
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
-      child: CustomInkWell(
-        onTap: onTap,
-        radius: Dimensions.radiusLarge,
-        padding: const EdgeInsets.symmetric(
-          vertical: Dimensions.paddingSizeSmall,
-          horizontal: Dimensions.paddingSizeSmall,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [accent.withValues(alpha: tokens.dark ? 0.30 : 0.20), accent.withValues(alpha: tokens.dark ? 0.10 : 0.05)],
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  itemName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 2),
-
-                Text(
-                  description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Colors.black.withValues(alpha: 0.6),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            child: CustomImage(
-              image: image, width: 40, height: 40,
-              cacheWidth: ImageCacheHelper.pixels(context, 40),
-            ),
-          ),
-
-        ]),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        border: Border.all(color: accent.withValues(alpha: 0.30)),
       ),
+      child: Stack(children: [
+        PositionedDirectional(
+          end: -26, top: -26,
+          child: Container(height: 104, width: 104, decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withValues(alpha: 0.14))),
+        ),
+
+        CustomInkWell(
+          onTap: onTap,
+          radius: Dimensions.radiusLarge,
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                height: 30, width: 30,
+                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Colors.white),
+              ),
+              const Spacer(),
+
+              Container(
+                height: 54, width: 54,
+                decoration: BoxDecoration(
+                  color: Colors.white, shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4))],
+                ),
+                alignment: Alignment.center,
+                child: CustomImage(
+                  image: image, width: 34, height: 34,
+                  cacheWidth: ImageCacheHelper.pixels(context, 34),
+                ),
+              ),
+            ]),
+            const Spacer(),
+
+            Text(
+              itemName,
+              maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: tokens.text),
+            ),
+            const SizedBox(height: 2),
+
+            Text(
+              description,
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary),
+            ),
+          ]),
+        ),
+      ]),
     );
   }
 }
+
+// SUMMARY
+// Card for one parcel type on the parcel home. Shows a tinted icon tile, the type name and a short description, and starts the send flow when tapped.

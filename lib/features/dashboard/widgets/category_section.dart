@@ -152,7 +152,7 @@ class CategoryGridWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text("see_more".tr, style: robotoSemiBold.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeLarge)),
+                  Text("see_more".tr, style: robotoSemiBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
                   const SizedBox(width: Dimensions.paddingSizeExtraSmall,),
                   Icon(Icons.keyboard_arrow_down_outlined, size: Dimensions.fontSizeExtraLarge),
                 ],
@@ -253,10 +253,10 @@ class _ViewAllCategoryButton extends StatelessWidget {
                   height: 46,
                   width: 46,
                   decoration: BoxDecoration(
-                    color: Colors.blue.withValues(alpha: 0.20),
+                    color: Theme.of(context).primaryColor.withValues(alpha: 0.20),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_forward_rounded, color: Colors.blue, size: 22),
+                  child: Icon(Icons.arrow_forward_rounded, color: Theme.of(context).primaryColor, size: 22),
                 ),
               ),
             ),

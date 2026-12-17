@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/auth/widgets/auth_dialog_widget.dart';
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
 import 'package:sixam_mart/features/profile/domain/models/userinfo_model.dart';
@@ -54,8 +55,9 @@ class _NewPassNewScreenState extends State<NewPassNewScreen> {
   @override
   Widget build(BuildContext context) {
     bool isDesktop = ResponsiveHelper.isDesktop(context);
+    final ProfileTokens t = ProfileTokens.of(context);
     return Scaffold(
-      backgroundColor: isDesktop ? Colors.transparent : Theme.of(context).colorScheme.surface,
+      backgroundColor: isDesktop ? Colors.transparent : t.page,
       body: SafeArea(child: Align(
         alignment: Alignment.topCenter,
         child: SingleChildScrollView(
@@ -110,20 +112,16 @@ class _NewPassNewScreenState extends State<NewPassNewScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   'set_your_new_password'.tr,
-                  style: robotoMedium.copyWith( fontSize: Dimensions.fontSizeExtraLarge),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text),
                 ),
                 Text(
                   'enter_your_new_password'.tr,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeLarge),
                 Container(
                   padding: const EdgeInsets.all( Dimensions.paddingSizeLarge),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusLarge)),
-                    boxShadow: [BoxShadow( color: Colors.grey[Get.isDarkMode ? 400 : 200]!, spreadRadius: 1, blurRadius: 5, offset: const Offset(2, 2)) ],
-                  ),
+                  decoration: t.cardDecoration(),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       CustomTextField(
                         titleText: 'password_hint'.tr, labelText: 'new_password'.tr,
@@ -152,7 +150,7 @@ class _NewPassNewScreenState extends State<NewPassNewScreen> {
                           return GetBuilder<VerificationController>(
                             builder: (verificationController) {
                               return CustomButton(
-                                radius: Dimensions.radiusDefault,
+                                radius: Dimensions.radiusExtraLarge * 2,
                                 buttonText: 'change_password'.tr,
                                 isLoading: widget.fromPasswordChange ? profileController.isLoading : verificationController.isLoading,
                                 onPressed: () => _onPressedPasswordChange(),
@@ -234,3 +232,7 @@ class _NewPassNewScreenState extends State<NewPassNewScreen> {
         });
   }
 }
+
+// SUMMARY
+// New-password page used for changing or resetting a password. Holds the new and confirm password fields and the
+// change button, and returns the user to the previous page once the password is saved.

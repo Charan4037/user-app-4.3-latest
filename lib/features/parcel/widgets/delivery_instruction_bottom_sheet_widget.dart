@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -29,10 +30,10 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8, minHeight: 250, maxWidth: 500),
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
+          color: ProfileTokens.of(context).dialogSurface,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(Dimensions.radiusExtraLarge),
-            topRight: Radius.circular(Dimensions.radiusExtraLarge),
+            topLeft: Radius.circular(Dimensions.radiusExtraLarge + 4),
+            topRight: Radius.circular(Dimensions.radiusExtraLarge + 4),
           ),
         ),
         child: parcelController.parcelInstructionList != null ? SingleChildScrollView(
@@ -41,28 +42,36 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
             Align(
               alignment: Alignment.center,
               child: Container(
-                height: 5, width: 40,
+                height: 4, width: 40,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
+                  color: Theme.of(context).disabledColor.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                 ),
               ),
             ),
             const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: InkWell(
-                onTap: (){
-                  Get.back();
-                },
-                child: Icon(Icons.close, color: Theme.of(context).disabledColor, size: 20),
+            Row(children: [
+              Container(
+                width: 4, height: 18,
+                margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+                decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(2)),
               ),
-            ),
+              Expanded(child: Text('delivery_instruction'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text))),
+              InkWell(
+                onTap: () => Get.back(),
+                customBorder: const CircleBorder(),
+                child: Container(
+                  height: 30, width: 30,
+                  decoration: BoxDecoration(color: ProfileTokens.of(context).fieldFill, shape: BoxShape.circle),
+                  child: Icon(Icons.close, color: ProfileTokens.of(context).textSecondary, size: 18),
+                ),
+              ),
+            ]),
             const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            parcelController.parcelInstructionList!.isNotEmpty ? Text("choose_delivery_instructions".tr, style: robotoSemiBold) : const SizedBox(),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+            parcelController.parcelInstructionList!.isNotEmpty ? Text("choose_delivery_instructions".tr, style: robotoMedium.copyWith(color: ProfileTokens.of(context).textSecondary)) : const SizedBox(),
+            const SizedBox(height: Dimensions.paddingSizeSmall + 2),
 
             parcelController.parcelInstructionList!.isNotEmpty ? ListView.builder(
               itemCount: parcelController.parcelInstructionList!.length,
@@ -70,7 +79,7 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
               physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   child: InkWell(
                     onTap: () {
                       parcelController.setInstructionSelectedIndex(index);
@@ -84,10 +93,10 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
 
             Row(
               children: [
-                parcelController.parcelInstructionList!.isNotEmpty ? Text("or".tr, style: robotoSemiBold) : const SizedBox(),
+                parcelController.parcelInstructionList!.isNotEmpty ? Text("or".tr, style: robotoBold.copyWith(color: ProfileTokens.of(context).text)) : const SizedBox(),
                 SizedBox(width: parcelController.parcelInstructionList!.isNotEmpty ? Dimensions.paddingSizeExtraSmall : 0),
 
-                Text("add_custom_note".tr, style: robotoSemiBold),
+                Text("add_custom_note".tr, style: robotoBold.copyWith(color: ProfileTokens.of(context).text)),
               ],
             ),
             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -101,7 +110,7 @@ class _DeliveryInstructionBottomSheetWidgetState extends State<DeliveryInstructi
                 parcelController.setCustomNoteController(value);
               }
             ),
-            const SizedBox(height: 50),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
 
             CustomButton(
               onPressed: (parcelController.instructionSelectedIndex != -1 || parcelController.customNoteController.text.isNotEmpty) ? () {
@@ -130,13 +139,24 @@ class SelectedCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color brand = Theme.of(context).primaryColor;
 
-      Expanded(child: Text(title, style: robotoRegular.copyWith(color: Theme.of(context).disabledColor), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      const SizedBox(width: Dimensions.paddingSizeLarge),
-
-      Icon(isSelect ? Icons.check_box : Icons.check_box_outline_blank, color: isSelect ? Theme.of(context).primaryColor : Theme.of(context).disabledColor, size: 25, ),
-
-    ]);
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: isSelect ? brand.withValues(alpha: tokens.dark ? 0.18 : 0.07) : tokens.fieldFill,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2),
+        border: Border.all(color: isSelect ? brand : tokens.cardBorder, width: isSelect ? 1.5 : 1),
+      ),
+      child: Row(children: [
+        Expanded(child: Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text), maxLines: 2, overflow: TextOverflow.ellipsis)),
+        const SizedBox(width: Dimensions.paddingSizeDefault),
+        Icon(isSelect ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: isSelect ? brand : tokens.chevron, size: 22),
+      ]),
+    );
   }
 }
+
+// SUMMARY
+// Bottom sheet for choosing a parcel delivery instruction from the server list or typing a custom note, with selectable instruction cards and an Apply button.

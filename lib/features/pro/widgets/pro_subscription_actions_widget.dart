@@ -9,6 +9,7 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 class ProSubscriptionActionsWidget extends StatelessWidget {
   final List<PlanItem>? plans;
@@ -17,7 +18,8 @@ class ProSubscriptionActionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color buttonColor =  Color(0xffA16BFF);
+    final ProfileTokens t = ProfileTokens.of(context);
+    final Color buttonColor = t.brand;
     final bool hasPlans = plans != null && plans!.isNotEmpty;
 
     return GetBuilder<ProController>(builder: (proController) {
@@ -27,14 +29,14 @@ class ProSubscriptionActionsWidget extends StatelessWidget {
             child: ElevatedButton(
               onPressed: proController.isCancelLoading ? null : () => _onCancelPressed(context),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-                backgroundColor: Theme.of(context).disabledColor.withValues(alpha: 0.2),
+                minimumSize: const Size.fromHeight(52),
+                shape: StadiumBorder(side: BorderSide(color: t.fieldBorder)),
+                backgroundColor: Colors.transparent,
                 elevation: 0,
               ),
               child: proController.isCancelLoading
                   ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).hintColor))
-                  : Text('cancel_subscription'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  : Text('cancel_subscription'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.text)),
             ),
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -42,8 +44,8 @@ class ProSubscriptionActionsWidget extends StatelessWidget {
             child: ElevatedButton(
               onPressed: hasPlans ? () => _onRenewPressed(context) : null,
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                minimumSize: const Size.fromHeight(52),
+                shape: const StadiumBorder(),
                 backgroundColor: hasPlans ? buttonColor : Theme.of(context).disabledColor.withValues(alpha: 0.2),
                 elevation: 0,
               ),
@@ -51,7 +53,7 @@ class ProSubscriptionActionsWidget extends StatelessWidget {
                 'renew_subscription'.tr,
                 style: robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeSmall,
-                  color: hasPlans ? Theme.of(context).cardColor : Theme.of(context).disabledColor,
+                  color: hasPlans ? Colors.white : Theme.of(context).disabledColor,
                 ),
               ),
             ),

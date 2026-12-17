@@ -7,10 +7,12 @@ import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_loader.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/auth/controllers/auth_controller.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
@@ -1527,70 +1529,26 @@ class _DeleteOrderConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              CupertinoIcons.delete,
-              size: 40,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).disabledColor,
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: () => Get.back(result: false),
-                    style: TextButton.styleFrom(
-                      backgroundColor: Theme.of(context).disabledColor.withAlpha(60),
-                      minimumSize: const Size(double.infinity, 44),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      ),
-                    ),
-                    child: Text(
-                      'no'.tr,
-                      style: robotoBold.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeDefault),
-                Expanded(
-                  child: CustomButton(
-                    buttonText: 'yes'.tr,
-                    onPressed: () => Get.back(result: true),
-                    height: 44,
-                    radius: Dimensions.radiusSmall,
-                  ),
-                ),
-              ],
-            ),
-          ],
+    final ProfileTokens t = ProfileTokens.of(context);
+
+    return DialogFrame(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        DialogBadge(icon: CupertinoIcons.delete, color: Theme.of(context).colorScheme.error),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        Text(title, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text)),
+        if(subtitle.isNotEmpty) ...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(subtitle, textAlign: TextAlign.center, style: robotoRegular.copyWith(color: t.textSecondary)),
+        ],
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+        DialogButtons(
+          primaryText: 'yes'.tr, onPrimary: () => Get.back(result: true),
+          secondaryText: 'no'.tr, onSecondary: () => Get.back(result: false),
+          primaryColor: Theme.of(context).colorScheme.error,
         ),
-      ),
+      ]),
     );
   }
 }

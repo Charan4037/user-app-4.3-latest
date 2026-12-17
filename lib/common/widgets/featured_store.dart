@@ -102,7 +102,7 @@ class _SectionFrame extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: const Color(0xFFDBE9FF).withValues(alpha: 0.7),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
         borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
         image: const DecorationImage(image: AssetImage(Images.advertisementBg, ), fit: BoxFit.fitHeight),
       ),

@@ -52,7 +52,7 @@ class _StoreReviewRowState extends State<StoreReviewRow> {
   Widget build(BuildContext context) {
     final ReviewModel review = widget.review;
     final Color mutedColor = Theme.of(context).disabledColor;
-    final Color linkColor = Colors.blue.shade700;
+    final Color linkColor = Theme.of(context).primaryColor;
     final TextStyle commentStyle = robotoRegular.copyWith(color: mutedColor);
     final String name = review.customerName ?? '';
     final bool hasReply = review.reply?.isNotEmpty ?? false;

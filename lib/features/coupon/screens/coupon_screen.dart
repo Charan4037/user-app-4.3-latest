@@ -5,6 +5,7 @@ import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/no_data_screen.dart';
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
@@ -56,9 +57,10 @@ class _CouponScreenState extends State<CouponScreen> {
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
+    final ProfileTokens t = ProfileTokens.of(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: CustomAppBar(title: 'coupon'.tr),
+      backgroundColor: t.page,
+      appBar: CustomAppBar(title: 'coupon'.tr, backgroundColor: t.card),
       endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
       body: isLoggedIn ? GetBuilder<CouponController>(builder: (couponController) {
         return couponController.couponList != null && _availableToolTipControllerList != null ? couponController.couponList!.isNotEmpty && _availableToolTipControllerList!.isNotEmpty ? RefreshIndicator(
@@ -76,15 +78,15 @@ class _CouponScreenState extends State<CouponScreen> {
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: ResponsiveHelper.isDesktop(context) ? 3 : ResponsiveHelper.isTab(context) ? 2 : 1,
                       mainAxisSpacing: Dimensions.paddingSizeSmall, crossAxisSpacing: Dimensions.paddingSizeSmall,
-                      childAspectRatio: ResponsiveHelper.isMobile(context) ? 3 : 3,
+                      mainAxisExtent: 150,
                     ),
                     itemCount: couponController.couponList!.length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                     itemBuilder: (context, index) {
                       return JustTheTooltip(
-                        backgroundColor: Get.isDarkMode ? Colors.white : Colors.black87,
+                        backgroundColor: t.dark ? Colors.white : Colors.black87,
                         controller: _availableToolTipControllerList![index],
                         preferredDirection: AxisDirection.up,
                         tailLength: 14,
@@ -92,7 +94,7 @@ class _CouponScreenState extends State<CouponScreen> {
                         triggerMode: TooltipTriggerMode.manual,
                         content: Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: Text('${'code_copied'.tr} !',style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
+                          child: Text('${'code_copied'.tr} !', style: robotoRegular.copyWith(color: t.dark ? Colors.black : Colors.white)),
                         ),
                         child: InkWell(
                           onTap: () {
@@ -119,3 +121,7 @@ class _CouponScreenState extends State<CouponScreen> {
     );
   }
 }
+
+// SUMMARY
+// Coupon page. Lists the customer's available coupons as cards whose code is copied on tap, and shows the
+// empty and signed-out states.

@@ -1,75 +1,39 @@
-import 'package:sixam_mart/util/dimensions.dart';
-import 'package:sixam_mart/util/images.dart';
-import 'package:sixam_mart/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/header_top_bar_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
+import 'package:sixam_mart/util/dimensions.dart';
 
 class ProfileBgWidget extends StatelessWidget {
   final Widget circularImage;
   final Widget mainWidget;
-  final bool backButton;
-  const ProfileBgWidget({super.key, required this.mainWidget, required this.circularImage, required this.backButton});
+  const ProfileBgWidget({super.key, required this.mainWidget, required this.circularImage});
 
   @override
   Widget build(BuildContext context) {
     return Column(children: [
 
-      Stack(clipBehavior: Clip.none, children: [
-
-        Container(
-          width: 1170, height: 260,
-          color: Theme.of(context).primaryColor,
+      Container(
+        width: double.infinity,
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: Dimensions.paddingSizeExtraLarge),
+        decoration: BoxDecoration(
+          color: ProfileTokens.of(context).headerColor,
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusExtraLarge * 1.5)),
         ),
+        child: Column(children: [
+          HeaderTopBar(title: 'update_profile'.tr),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
 
-        SizedBox(
-          width: context.width, height: 260,
-          child: Center(child: Image.asset(Images.profileBg, height: 260, width: 1170, fit: BoxFit.fill)),
-        ),
-
-        Positioned(
-          top: 200, left: 0, right: 0, bottom: 0,
-          child: Center(
-            child: Container(
-              width: 1170,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
-                color: Theme.of(context).cardColor,
-              ),
-            ),
-          ),
-        ),
-
-        Positioned(
-          top: MediaQuery.paddingOf(context).top+10, left: 0, right: 0,
-          child: Text(
-            'update_profile'.tr, textAlign: TextAlign.center,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w600, color: Theme.of(context).cardColor),
-          ),
-        ),
-
-        backButton ? Positioned(
-          top: MediaQuery.paddingOf(context).top, left: Dimensions.paddingSizeSmall,
-          child: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).cardColor, size: 20),
-            onPressed: () => Get.back(),
-          ),
-        ) : const SizedBox(),
-
-        Positioned(
-          top: 150, left: 0, right: 0,
-          child: circularImage,
-        ),
-
-      ]),
-
-      Expanded(
-        child: mainWidget,
+          circularImage,
+        ]),
       ),
+
+      Expanded(child: mainWidget),
 
     ]);
   }
 }
 
 // SUMMARY
-// Header backdrop for the update profile screen. Holds the coloured banner, title, back button
-// and the profile picture, with the profile form laid out beneath it.
+// Green header of the edit profile screen, from the status bar down: back button and title, then the
+// profile picture, with the profile form laid out beneath it.

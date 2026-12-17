@@ -86,7 +86,7 @@ class OfferCardData {
     return OfferCardData(
       title: discountType == 'percent' ? '${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}% OFF' : '${PriceConverter.convertPrice(discount)} OFF',
       message: conditions.isEmpty ? 'valid_for_all_items'.tr : conditions.join(' '),
-      imageUrl: Images.discountOfferIcon, color: const Color(0xFFFFF9EA), tint: const Color(0xFF039D55),
+      imageUrl: Images.discountOfferIcon, color: const Color(0xFFFFF9EA), tint: Get.theme.primaryColor,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import 'package:video_player/video_player.dart';
@@ -64,38 +65,66 @@ class _GetServiceVideoWidgetState extends State<GetServiceVideoWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isYoutubeVideo && _youtubeController != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-        child: YoutubePlayer(controller: _youtubeController!),
-      );
-    } else if (!_isYoutubeVideo && _videoPlayerController != null) {
-      return Stack(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          child: _videoPlayerController!.value.isInitialized ? AspectRatio(
-            aspectRatio: _videoPlayerController!.value.aspectRatio,
-            child: VideoPlayer(_videoPlayerController!),
-          ) : const SizedBox(),
-        ),
+    final ProfileTokens tokens = ProfileTokens.of(context);
 
-        _videoPlayerController!.value.isInitialized ? Positioned(bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeLarge,
-          child: InkWell(
-            onTap: (){
-              if (mounted) {
-                setState(() {
-                  _videoPlayerController!.value.isPlaying ? _videoPlayerController!.pause() : _videoPlayerController!.play();
-                });
-              }
-            },
-            child: Icon(_videoPlayerController!.value.isPlaying ? Icons.pause : Icons.play_arrow, size: 34),
-          ),
-        ) : const SizedBox(),
-      ]);
+    if (_isYoutubeVideo && _youtubeController != null) {
+      return _VideoFrame(borderColor: tokens.cardBorder, child: YoutubePlayer(controller: _youtubeController!, aspectRatio: 16 / 9));
     }
-    return const SizedBox();
+
+    final VideoPlayerController? video = _videoPlayerController;
+    if (_isYoutubeVideo || video == null) return const SizedBox();
+
+    return _VideoFrame(
+      borderColor: tokens.cardBorder,
+      child: !video.value.isInitialized
+        ? Center(child: SizedBox(height: 28, width: 28, child: CircularProgressIndicator(strokeWidth: 2.5, color: tokens.brand)))
+        : Stack(alignment: Alignment.center, children: [
+            FittedBox(
+              fit: BoxFit.cover, clipBehavior: Clip.hardEdge,
+              child: SizedBox(width: video.value.size.width, height: video.value.size.height, child: VideoPlayer(video)),
+            ),
+
+            InkWell(
+              onTap: () => setState(() => video.value.isPlaying ? video.pause() : video.play()),
+              customBorder: const CircleBorder(),
+              child: AnimatedOpacity(
+                opacity: video.value.isPlaying ? 0.0 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                child: Container(
+                  height: 60, width: 60,
+                  decoration: BoxDecoration(
+                    color: tokens.brand, shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 4))],
+                  ),
+                  child: const Icon(Icons.play_arrow_rounded, size: 36, color: Colors.white),
+                ),
+              ),
+            ),
+          ]),
+    );
   }
 }
+
+class _VideoFrame extends StatelessWidget {
+  final Widget child;
+  final Color borderColor;
+  const _VideoFrame({required this.child, required this.borderColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF15151B),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        border: Border.all(color: borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: AspectRatio(aspectRatio: 16 / 9, child: child),
+    );
+  }
+}
+
 // SUMMARY
-// Parcel "how it works" video. Plays a YouTube link muted with player controls, or falls
-// back to an uploaded MP4 that previews briefly and then waits for the user to play it.
+// Parcel "how it works" video. Plays a YouTube link muted, or an uploaded MP4 that previews briefly and then waits
+// for a tap on the centred play button, inside a dark rounded 16:9 frame.

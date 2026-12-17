@@ -59,13 +59,13 @@ class FlashSaleHeaderBanner extends StatelessWidget {
                   Text(
                     'flash_sale'.tr,
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoBold.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeLarge),
+                    style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'grab_the_offer_before_end_the_time'.tr,
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoRegular.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeSmall),
+                    style: robotoRegular.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall),
                   ),
                 ],
               ),
@@ -97,7 +97,7 @@ class _FlashSaleTimeBox extends StatelessWidget {
     return Container(
       height: 40, width: 38,
       decoration: BoxDecoration(
-        color: Colors.blueAccent,
+        color: Theme.of(context).primaryColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
       ),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

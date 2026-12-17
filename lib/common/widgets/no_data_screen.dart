@@ -84,15 +84,16 @@ class _NoDataView extends StatelessWidget {
         onTap: () => Get.toNamed(RouteHelper.getAddAddressRoute(false, false, 0)),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 2),
             color: Theme.of(context).primaryColor,
           ),
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeLarge),
+          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeExtraLarge),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add_circle_outline_sharp, size: 18.0, color: Theme.of(context).cardColor),
-              Text('add_address'.tr, style: robotoMedium.copyWith(color: Theme.of(context).cardColor)),
+              const Icon(Icons.add_circle_outline_sharp, size: 20, color: Colors.white),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Text('add_address'.tr, style: robotoMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault)),
             ],
           ),
         ),
@@ -113,3 +114,7 @@ class _NoDataView extends StatelessWidget {
     ]);
   }
 }
+
+// SUMMARY
+// Empty-state placeholder with an illustration and message, plus an optional rounded add-address or continue
+// button for the address and interest pages.

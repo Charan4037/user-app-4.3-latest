@@ -53,7 +53,6 @@ class PromotionalBannerView extends StatelessWidget {
 
       return Container(
         width: double.infinity,
-        color: Theme.of(context).cardColor,
         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
@@ -89,7 +88,6 @@ class PromotionalBannerShimmerView extends StatelessWidget {
     // Mirrors the loaded banner's padding + ratio so nothing shifts on load.
     return Container(
       width: double.infinity,
-      color: Theme.of(context).cardColor,
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
       child: Shimmer(
         duration: const Duration(seconds: 2),
@@ -107,3 +105,6 @@ class PromotionalBannerShimmerView extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Promotional banner carousel on the home page. Shows the admin-provided banners, with a shimmer while loading.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
+import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/controllers/necessary_document_controller.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/domain/models/necessary_document_model.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/screens/edit_necessary_document_screen.dart';
@@ -25,10 +27,12 @@ class _NecessaryDocumentScreenState extends State<NecessaryDocumentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).disabledColor.withValues(alpha: 0.08),
+      backgroundColor: t.page,
       appBar: CustomAppBar(
-        title: 'my_necessary_document'.tr, backButton: true,
+        title: 'my_necessary_document'.tr, backButton: true, backgroundColor: t.card,
         menuWidget: GetBuilder<NecessaryDocumentController>(builder: (documentController) {
           return IconButton(
             onPressed: documentController.isLoading ? null : () => Get.to(() => const EditNecessaryDocumentScreen()),
@@ -50,11 +54,14 @@ class _NecessaryDocumentScreenState extends State<NecessaryDocumentScreen> {
               'no_document_found'.tr,
               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor),
             ),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
 
-            TextButton(
+            CustomButton(
+              width: context.width * 0.7,
+              icon: Icons.upload_file_outlined,
+              buttonText: 'upload_document'.tr,
+              radius: Dimensions.radiusExtraLarge * 2,
               onPressed: () => Get.to(() => const EditNecessaryDocumentScreen()),
-              child: Text('upload_document'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
             ),
           ]));
         }
@@ -118,8 +125,13 @@ class _MissingDocumentCard extends StatelessWidget {
         Expanded(child: Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: error))),
         const SizedBox(width: Dimensions.paddingSizeSmall),
 
-        TextButton(
+        OutlinedButton(
           onPressed: () => Get.to(() => const EditNecessaryDocumentScreen()),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).primaryColor,
+            side: BorderSide(color: Theme.of(context).primaryColor),
+            shape: const StadiumBorder(),
+          ),
           child: Text('upload_document'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
         ),
       ]),

@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/helper/string_extension.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -46,8 +47,8 @@ class ParcelPaymentMethodPicker extends StatelessWidget {
         onTap: onTap,
         child: DottedBorder(
           options: RoundedRectDottedBorderOptions(
-            color: Theme.of(context).disabledColor.withValues(alpha: 0.5),
-            strokeWidth: 1,
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.6),
+            strokeWidth: 1.2,
             dashPattern: const [5, 4],
             radius: const Radius.circular(Dimensions.radiusDefault),
           ),
@@ -56,17 +57,17 @@ class ParcelPaymentMethodPicker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Theme.of(context).disabledColor.withValues(alpha: 0.12),
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.add_circle_outline, size: 18, color: Theme.of(context).textTheme.bodyLarge?.color),
+              Icon(Icons.add_circle_outline, size: 18, color: Theme.of(context).primaryColor),
               const SizedBox(width: Dimensions.paddingSizeSmall),
               Text(
                 'add_payment_method'.tr,
-                style: robotoMedium.copyWith(
+                style: robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  color: Theme.of(context).primaryColor,
                 ),
               ),
             ]),
@@ -84,11 +85,12 @@ class ParcelPaymentMethodPicker extends StatelessWidget {
           vertical: Dimensions.paddingSizeSmall,
         ),
         decoration: BoxDecoration(
+          color: ProfileTokens.of(context).fieldFill,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3), width: 0.7),
+          border: Border.all(color: ProfileTokens.of(context).fieldBorder),
         ),
         child: Row(children: [
-          Image.asset(_icon(), width: 22, height: 22, color: Theme.of(context).textTheme.bodyMedium?.color),
+          Image.asset(_icon(), width: 22, height: 22, color: Theme.of(context).primaryColor),
           const SizedBox(width: Dimensions.paddingSizeSmall),
           Expanded(
             child: Text(

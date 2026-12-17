@@ -23,7 +23,7 @@ class ProSavingsBannerWidget extends StatelessWidget {
       width: double.infinity,
       margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(color: const Color(0xFF4B6CE0), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+      decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
       child: Row(children: [
         Image.asset(Images.proPlanCrown, height: 18, width: 18),
         const SizedBox(width: Dimensions.paddingSizeSmall),

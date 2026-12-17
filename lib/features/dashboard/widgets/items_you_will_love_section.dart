@@ -20,8 +20,7 @@ class ItemsYouWillLoveSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final double cardWidth = math.max(100, viewportWidth * 0.37);
-    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final double cardHeight = cardWidth + Dimensions.paddingSizeDefault + 130 * textScale;
+    final double cardHeight = FoodItemCard.heightFor(cardWidth);
 
     return GetBuilder<ItemController>(builder: (itemController) {
       final List<Item>? items = itemController.popularItemList;
@@ -157,3 +156,6 @@ class _ShimmerCard extends StatelessWidget {
   }
 }
 
+
+// SUMMARY
+// Horizontal "Items You Will Love" strip on the home page. Shows popular items as food cards, sizing the strip so narrow phones do not overflow, with a shimmer while loading.

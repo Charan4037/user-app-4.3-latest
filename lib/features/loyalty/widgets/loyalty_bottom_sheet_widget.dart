@@ -11,6 +11,7 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 class LoyaltyBottomSheetWidget extends StatefulWidget {
   final String amount;
@@ -43,6 +44,7 @@ class _LoyaltyBottomSheetWidgetState extends State<LoyaltyBottomSheetWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
 
     return Stack(
       children: [
@@ -50,8 +52,9 @@ class _LoyaltyBottomSheetWidgetState extends State<LoyaltyBottomSheetWidget> {
           width: ResponsiveHelper.isDesktop(context) ? 400 : 550,
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusExtraLarge)),
+            color: t.dialogSurface,
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 1.2),
+            border: Border.all(color: t.dialogBorder),
           ),
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -62,25 +65,25 @@ class _LoyaltyBottomSheetWidgetState extends State<LoyaltyBottomSheetWidget> {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
                   '$exchangePointRate ${'points'.tr}= ',
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text),
                 ),
                 Text(
                   PriceConverter.convertPrice(1), textDirection: TextDirection.ltr,
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text),
                 ),
               ]),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 
               Text(
                 '(${'from'.tr} ${widget.amount} ${'points'.tr})',
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary),
                 maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 
               Text(
                 'amount_can_be_convert_into_wallet_money'.tr,
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary),
                 maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
               ),
               SizedBox(height: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraLarge :  Dimensions.paddingSizeLarge),
@@ -100,8 +103,8 @@ class _LoyaltyBottomSheetWidgetState extends State<LoyaltyBottomSheetWidget> {
 
               GetBuilder<LoyaltyController>(builder: (walletController) {
                 return CustomButton(
-                  width: ResponsiveHelper.isDesktop(context) ? 136 : context.width/3, isBold: false,
-                  buttonText: 'convert'.tr, radius: ResponsiveHelper.isDesktop(context) ? Dimensions.radiusSmall : 50,
+                  width: ResponsiveHelper.isDesktop(context) ? 136 : context.width/2,
+                  buttonText: 'convert'.tr, radius: Dimensions.radiusExtraLarge * 2,
                   isLoading: walletController.isLoading,
                   onPressed: () {
                     if(_amountController.text.isEmpty) {
@@ -138,10 +141,14 @@ class _LoyaltyBottomSheetWidgetState extends State<LoyaltyBottomSheetWidget> {
           top: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
           child: IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.clear, size: 18),
+            icon: Icon(Icons.clear, size: 20, color: t.text),
           ),
         ),
       ],
     );
   }
 }
+
+// SUMMARY
+// Convert-points dialog on the loyalty screen. Shows the exchange rate, the points on offer and an amount field,
+// and converts the entered points into wallet money.

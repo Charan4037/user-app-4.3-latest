@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/transaction_model.dart';
+import 'package:sixam_mart/common/widgets/profile_icon_tile_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
-import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 class HistoryItemWidget extends StatelessWidget {
@@ -50,79 +51,71 @@ class HistoryItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool walletDebit = isWalletDebit(data![index].transactionType);
+    final ProfileTokens t = ProfileTokens.of(context);
+    final Transaction transaction = data![index];
+    final bool isDebit = fromWallet ? isWalletDebit(transaction.transactionType) : transaction.transactionType == 'point_to_wallet';
+    final Color tone = isDebit ? Theme.of(context).colorScheme.error : Colors.green;
+    // Wallet rows can lack credit, debit and admin_bonus, so each defaults to zero rather than throwing.
+    final String amount = fromWallet
+        ? '${isDebit ? '-' : '+'} ${PriceConverter.convertPrice((isDebit ? (transaction.debit ?? 0) : (transaction.credit ?? 0)) + (transaction.adminBonus ?? 0))}'
+        : '${isDebit ? '-' : '+'}${((isDebit ? transaction.debit : transaction.credit) ?? 0).toStringAsFixed(0)}';
 
     return Column(children: [
-      Row(
-        children: [
-          Flexible(
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        child: Row(children: [
+          ProfileIconTile(icon: isDebit ? Icons.north_east_rounded : Icons.south_west_rounded, color: tone, size: 40),
+          const SizedBox(width: Dimensions.paddingSizeDefault),
+
+          Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              fromWallet ? Row(children: [
-            
-                walletDebit
-                    ? Image.asset(Images.walletDebitIcon, height: 15, width: 15)
-                    : Image.asset(Images.walletCreditIcon, height: 15, width: 15),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            
-                Text(walletDebit
-                    // `admin_bonus` is only sent on wallet rows and `credit`/`debit` can be
-                    // absent too, so default rather than force-unwrap — a null here threw
-                    // while building the row and took the whole history down.
-                    ? '- ${PriceConverter.convertPrice((data![index].debit ?? 0) + (data![index].adminBonus ?? 0))}'
-                    : '+ ${PriceConverter.convertPrice((data![index].credit ?? 0) + (data![index].adminBonus ?? 0))}',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
-                ),
-              ]) : Row(children: [
-            
-                data![index].transactionType == 'point_to_wallet'? Image.asset(Images.debitIcon, height: 13, width: 13) : Image.asset(Images.creditIcon, height: 13, width: 13),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            
-                Text(data![index].transactionType == 'point_to_wallet'? '-${(data![index].debit ?? 0).toStringAsFixed(0)}'
-                    : '+${(data![index].credit ?? 0).toStringAsFixed(0)}',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            
-                Text('points'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Theme.of(context).disabledColor),
-                )]),
+              Row(children: [
+                Flexible(child: Text(
+                  amount, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text),
+                )),
+
+                if(!fromWallet) ...[
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                  Text('points'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textMuted)),
+                ],
+              ]),
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            
+
               Text(
-                _description(data![index]),
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall,color: Theme.of(context).hintColor),
+                _description(transaction),
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textMuted),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
               ),
             ]),
           ),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
 
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(
-              // `created_at` can be missing or unparseable; render nothing rather than throw.
-              data![index].createdAt != null ? DateConverter.dateToDateAndTimeAm(data![index].createdAt!) : '',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Theme.of(context).hintColor),
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Flexible(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(
+                // The created_at value can be missing or unparseable, so the date is left blank then.
+                transaction.createdAt != null ? DateConverter.dateToDateAndTimeAm(transaction.createdAt!) : '',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: t.textMuted),
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-            Text(
-              fromWallet ? walletDebit ? 'debit'.tr : 'credit'.tr : data![index].transactionType == 'point_to_wallet'  ? 'debit'.tr : 'credit'.tr,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: fromWallet ? walletDebit
-                  ? Colors.red : Colors.green : data![index].transactionType == 'point_to_wallet' ? Colors.red : Colors.green),
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-            ),
-          ]),
-
+              Text(
+                isDebit ? 'debit'.tr : 'credit'.tr,
+                style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: tone),
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+              ),
+            ]),
+          ),
         ]),
-
-      index == data!.length-1 ? const SizedBox() : Padding(
-        padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-        child: Divider(color: Theme.of(context).disabledColor),
       ),
 
+      if(index != data!.length - 1) Divider(height: 1, thickness: 1, indent: 72, color: t.divider),
     ]);
   }
 }
 
 // SUMMARY
-// One row of a wallet or loyalty point history: whether the entry took money out or put it in, the amount with its
-// sign, what it was for (with the order or trip it belongs to), and when it happened.
+// One row of a wallet or loyalty point history: an arrow tile showing whether the entry took money out or put it in,
+// the signed amount, what it was for (with the order or trip it belongs to), the date and a debit or credit label.

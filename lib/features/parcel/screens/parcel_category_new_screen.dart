@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
+import 'package:sixam_mart/common/widgets/title_widget.dart';
 import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
@@ -32,6 +34,7 @@ class ParcelCategoryNewScreen extends StatefulWidget {
 }
 
 class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
+  static const double _experienceCardHeight = 124;
 
   @override
   void initState() {
@@ -56,10 +59,10 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
             const SizedBox(height: Dimensions.paddingSizeLarge),
 
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : Dimensions.paddingSizeLarge),
-              child: Text('what_would_you_like_to_send'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : Dimensions.paddingSizeDefault),
+              child: TitleWidget(title: 'what_would_you_like_to_send'.tr),
             ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
 
             parcelController.parcelCategoryList != null ? parcelController.parcelCategoryList!.isNotEmpty ? _ParcelCategoryGridView(
               categories: parcelController.parcelCategoryList!,
@@ -82,32 +85,15 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
              : const SizedBox() : const BannerSliderShimmer(),
             SizedBox(height: isDesktop ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault,),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  // Light lavender wash in light mode; a subtle indigo glow fading to
-                  // transparent in dark mode so it isn't a bright band.
-                  colors: Theme.of(context).brightness == Brightness.dark
-                      ? [const Color(0xFF5C6BC0).withValues(alpha: 0.20), const Color(0xFF5C6BC0).withValues(alpha: 0.0)]
-                      : [const Color(0xFFDADEFA), const Color(0xFFDADEFA).withAlpha(20)],
-                ),
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  child: Text('why_choose_us'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                parcelController.whyChooseDetails != null ? isDesktop ? webExperienceView(isDesktop, parcelController) : mobileExperienceView(isDesktop, parcelController)
-                    : ParcelShimmer(isEnabled: parcelController.parcelCategoryList == null, isDeliveryItem: false),
-              ]),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : Dimensions.paddingSizeDefault),
+              child: TitleWidget(title: 'why_choose_us'.tr),
             ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            parcelController.whyChooseDetails != null ? isDesktop ? webExperienceView(isDesktop, parcelController) : mobileExperienceView(isDesktop, parcelController)
+                : ParcelShimmer(isEnabled: parcelController.parcelCategoryList == null, isDeliveryItem: false),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
 
           ]));
       });
@@ -121,7 +107,7 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
         crossAxisCount: isDesktop ? 3 : ResponsiveHelper.isTab(context) ? 2 : 1,
         crossAxisSpacing: Dimensions.paddingSizeDefault,
         mainAxisSpacing: Dimensions.paddingSizeDefault,
-        mainAxisExtent: 150,
+        mainAxisExtent: _experienceCardHeight,
       ),
       itemCount: parcelController.whyChooseDetails!.banners!.length,
       shrinkWrap: true,
@@ -129,6 +115,7 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
       padding: EdgeInsets.zero,
       itemBuilder: (context, index) {
         return _ExperienceCardWidget(
+          index: index,
           image: '${parcelController.whyChooseDetails!.banners![index].imageFullUrl}',
           title: parcelController.whyChooseDetails!.banners![index].title!,
           description: parcelController.whyChooseDetails!.banners![index].shortDescription!,
@@ -140,7 +127,7 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
   Widget mobileExperienceView(bool isDesktop, ParcelController parcelController) {
     final bool isLtr = Get.find<LocalizationController>().isLtr;
     return SizedBox(
-      height: 140,
+      height: _experienceCardHeight,
       child: ListView.separated(
         itemCount: parcelController.whyChooseDetails!.banners!.length,
         scrollDirection: Axis.horizontal,
@@ -148,8 +135,9 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
           return SizedBox(
-            width: context.width * 0.5,
+            width: context.width * 0.68,
             child: _ExperienceCardWidget(
+              index: index,
               image: '${parcelController.whyChooseDetails!.banners![index].imageFullUrl}',
               title: parcelController.whyChooseDetails!.banners![index].title!,
               description: parcelController.whyChooseDetails!.banners![index].shortDescription!,
@@ -163,11 +151,13 @@ class _ParcelCategoryNewScreenState extends State<ParcelCategoryNewScreen> {
 }
 
 class _ExperienceCardWidget extends StatelessWidget {
+  final int index;
   final String image;
   final String title;
   final String description;
   final bool isLtr;
   const _ExperienceCardWidget({
+    required this.index,
     required this.image,
     required this.title,
     required this.description,
@@ -176,44 +166,57 @@ class _ExperienceCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color brand = ProfileTokens.of(context).headerColor;
+    final List<Color> colors = index.isEven
+        ? [brand, Color.lerp(brand, Colors.black, 0.35)!]
+        : const [Color(0xFF34343F), Color(0xFF15151B)];
+
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        boxShadow: [BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        )],
       ),
-      child: Column(children: [
-
-        ClipRRect(
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          child: CustomImage(
-            image: image, height: 40, width: 40,
-            cacheWidth: ImageCacheHelper.pixels(context, 40),
+      child: Stack(children: [
+        PositionedDirectional(
+          end: 10, bottom: -14,
+          child: Text(
+            '0${index + 1}',
+            style: robotoBold.copyWith(fontSize: 64, height: 1, color: Colors.white.withValues(alpha: 0.10)),
           ),
         ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
 
-        Text(
-          title,
-          maxLines: 1, overflow: TextOverflow.ellipsis,
-          textAlign: isLtr ? TextAlign.left : TextAlign.right,
-          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-        ),
-        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              height: 46, width: 46,
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: CustomImage(
+                image: image, height: 28, width: 28,
+                cacheWidth: ImageCacheHelper.pixels(context, 28),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall + 2),
 
-        Text(
-          description,
-          maxLines: 2, overflow: TextOverflow.ellipsis,
-          textAlign: isLtr ? TextAlign.center : TextAlign.center,
-          style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).disabledColor,
-          ),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(
+                  title,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.white),
+                ),
+                const SizedBox(height: 4),
+
+                Text(
+                  description,
+                  maxLines: 3, overflow: TextOverflow.ellipsis,
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white.withValues(alpha: 0.82)),
+                ),
+              ]),
+            ),
+          ]),
         ),
       ]),
     );
@@ -221,28 +224,15 @@ class _ExperienceCardWidget extends StatelessWidget {
 }
 
 
-/// The grid geometry the "What would you like to send?" section is laid out on.
-///
-/// Shared by the real grid and its loading skeleton so the two cannot drift.
-/// They had: the shimmer sized its rows at 75px against the grid's 90 and drew
-/// seven of them against a cap of four, so the section visibly shrank and
-/// re-flowed the moment the categories arrived.
 class _ParcelCategoryGrid {
   const _ParcelCategoryGrid._();
 
-  /// How many cards are shown before the "see more" sheet takes over.
   static const int visibleCount = 4;
 
-  static SliverGridDelegateWithFixedCrossAxisCount delegate(bool isDesktop) =>
-      SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: isDesktop ? 3 : 2,
-        crossAxisSpacing: isDesktop ? Dimensions.paddingSizeLarge : Dimensions.paddingSizeSmall,
-        mainAxisSpacing: isDesktop ? Dimensions.paddingSizeLarge : Dimensions.paddingSizeSmall,
-        mainAxisExtent: isDesktop ? 100 : 90,
-      );
+  static SliverGridDelegateWithFixedCrossAxisCount delegate(bool isDesktop) => ParcelCategoryCardWidget.gridDelegate(isDesktop);
 
   static EdgeInsets padding(bool isDesktop) =>
-      EdgeInsets.symmetric(horizontal: isDesktop ? 0 : Dimensions.paddingSizeLarge);
+      EdgeInsets.symmetric(horizontal: isDesktop ? 0 : Dimensions.paddingSizeDefault);
 }
 
 class _ParcelCategoryGridView extends StatelessWidget {
@@ -276,39 +266,28 @@ class _ParcelCategoryGridView extends StatelessWidget {
       ),
 
       if (hasExtra) Padding(
-        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-        child: Center(
-          child: InkWell(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (con) => const AllParcelTypeBottomSheet(),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: Dimensions.paddingSizeSmall,
-                horizontal: Dimensions.paddingSizeDefault,
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(
-                  'see_more'.tr,
-                  style: robotoMedium.copyWith(
-                    color: Colors.blueAccent,
-                    fontSize: Dimensions.fontSizeDefault,
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Theme.of(context).textTheme.bodyLarge!.color,
-                  size: 20,
-                ),
-              ]),
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 0),
+        child: InkWell(
+          onTap: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (con) => const AllParcelTypeBottomSheet(),
+            );
+          },
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          child: Container(
+            height: 46, width: double.infinity,
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
             ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text('see_more'.tr, style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault)),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Icon(Icons.keyboard_arrow_down_rounded, color: Theme.of(context).primaryColor, size: 22),
+            ]),
           ),
         ),
       ),
@@ -328,16 +307,16 @@ class ParcelShimmer extends StatelessWidget {
 
     if (!isDeliveryItem && !isDesktop) {
       return SizedBox(
-        height: 140,
+        height: _ParcelCategoryNewScreenState._experienceCardHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: 4,
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           physics: const NeverScrollableScrollPhysics(),
           separatorBuilder: (_, _) => const SizedBox(width: Dimensions.paddingSizeSmall),
           itemBuilder: (context, index) {
             return SizedBox(
-              width: MediaQuery.sizeOf(context).width * 0.5,
+              width: MediaQuery.sizeOf(context).width * 0.68,
               child: _ExperienceShimmerCard(isEnabled: isEnabled),
             );
           },
@@ -370,17 +349,6 @@ class ParcelShimmer extends StatelessWidget {
   }
 }
 
-/// The loading tile for one "What would you like to send?" card.
-///
-/// Traces [ParcelCategoryCardWidget]'s *shape* — `radiusLarge` corners, the same
-/// padding, the same left-text / right-thumbnail arrangement — but deliberately
-/// **not its colour**. The real cards are pastel-tinted per index; painting the
-/// skeleton in those made loading look like finished content and turned the
-/// section into a block of colour before anything had arrived. A neutral tile
-/// reads as "not ready yet", which is what a skeleton is for.
-///
-/// (The earlier skeleton was a grey card with a 50px *circle on the left* — a
-/// layout the real card never has — so the content appeared to jump sides.)
 class _ParcelCategoryShimmerCard extends StatelessWidget {
   final bool isEnabled;
 
@@ -388,50 +356,26 @@ class _ParcelCategoryShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // One neutral tone for every tile, keyed to the theme so it holds up in dark
-    // mode. The bars sit a shade darker so they read against the tile.
-    final Color tile = Theme.of(context).disabledColor.withValues(alpha: 0.08);
+    final ProfileTokens tokens = ProfileTokens.of(context);
     final Color bar = Theme.of(context).disabledColor.withValues(alpha: 0.20);
 
     return Container(
-      decoration: BoxDecoration(
-        color: tile,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
-      padding: const EdgeInsets.symmetric(
-        vertical: Dimensions.paddingSizeSmall,
-        horizontal: Dimensions.paddingSizeSmall,
-      ),
+      decoration: tokens.cardDecoration(),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
       child: Shimmer(
         duration: const Duration(seconds: 2),
         enabled: isEnabled,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // The title: one bold line, as the card allows exactly one.
-              _Bar(height: 13, color: bar),
-              const SizedBox(height: 6),
-
-              // The description: two lines, the second short, matching the
-              // card's `maxLines: 2` body.
-              _Bar(height: 9, color: bar),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              _Bar(height: 9, color: bar, widthFactor: 0.55),
-            ],
-          )),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-          // The 40x40 rounded thumbnail, on the right where the real one sits.
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            height: 40, width: 40,
-            decoration: BoxDecoration(
-              color: bar,
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            ),
+            height: 52, width: 52,
+            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2)),
           ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          _Bar(height: 13, color: bar, widthFactor: 0.6),
+          const SizedBox(height: 8),
+          _Bar(height: 9, color: bar),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _Bar(height: 9, color: bar, widthFactor: 0.55),
         ]),
       ),
     );
@@ -487,37 +431,27 @@ class _ExperienceShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color bar = Theme.of(context).disabledColor.withValues(alpha: 0.20);
+
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        boxShadow: [BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        )],
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       child: Shimmer(
         duration: const Duration(seconds: 2),
         enabled: isEnabled,
-        child: Column(children: [
-
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            height: 40, width: 40,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            ),
+            height: 48, width: 48,
+            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2)),
           ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          Container(height: 14, width: 90, color: Colors.grey[300]),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-          Container(height: 10, width: 120, color: Colors.grey[300]),
-          const SizedBox(height: 4),
-          Container(height: 10, width: 70, color: Colors.grey[300]),
+          const SizedBox(width: Dimensions.paddingSizeSmall + 2),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _Bar(height: 13, color: bar, widthFactor: 0.6),
+            const SizedBox(height: 8),
+            _Bar(height: 9, color: bar),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            _Bar(height: 9, color: bar, widthFactor: 0.55),
+          ])),
         ]),
       ),
     );
@@ -623,3 +557,5 @@ class VideoContentDetailsShimmer extends StatelessWidget {
   }
 }
 
+// SUMMARY
+// Parcel home body: the parcel-type cards, help and Pro banners, promo slider and the "Why choose us" cards, plus their loading placeholders and the video-content skeleton.

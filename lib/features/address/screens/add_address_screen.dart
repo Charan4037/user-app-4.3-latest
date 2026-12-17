@@ -1,4 +1,5 @@
 import 'package:country_code_picker/country_code_picker.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
@@ -153,9 +154,11 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
     return Scaffold(
+      backgroundColor: t.page,
       endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
-      appBar: CustomAppBar(title: widget.forGuest ? 'set_address'.tr : widget.address == null ? 'add_new_address'.tr : 'update_address'.tr),
+      appBar: CustomAppBar(title: widget.forGuest ? 'set_address'.tr : widget.address == null ? 'add_new_address'.tr : 'update_address'.tr, backgroundColor: t.card),
       body: SafeArea(
         child: GetBuilder<ProfileController>(builder: (profileController) {
           return GetBuilder<LocationController>(builder: (locationController) {
@@ -180,11 +183,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                  color: Theme.of(context).cardColor,
-                                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                                ),
+                                decoration: t.cardDecoration(),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
@@ -318,8 +317,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
                                             decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                color: locationController.addressTypeIndex == index ? Theme.of(context).primaryColor : Theme.of(context).cardColor,
-                                                boxShadow: const [BoxShadow(color: Colors.black12, spreadRadius: 1, blurRadius: 5)],
+                                                color: locationController.addressTypeIndex == index ? Theme.of(context).primaryColor : t.card,
+                                                border: Border.all(color: locationController.addressTypeIndex == index ? Theme.of(context).primaryColor : t.cardBorder),
                                             ),
                                             child: Row(children: [
                                               SizedBox(
@@ -379,11 +378,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                               Expanded(
                                   child: Container(
                                     padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                      color: Theme.of(context).cardColor,
-                                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                                    ),
+                                    decoration: t.cardDecoration(),
                                     child: Column(
                                       children: [
 
@@ -639,9 +634,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(Dimensions.radiusDefault), color: locationController.addressTypeIndex == index
-                              ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : Theme.of(context).cardColor,
-                            boxShadow: locationController.addressTypeIndex == index ? null : const [BoxShadow(color: Colors.black12, spreadRadius: 1, blurRadius: 5)],
-                            border: Border.all(color: locationController.addressTypeIndex == index ? Theme.of(context).primaryColor : Theme.of(context).disabledColor)
+                              ? Theme.of(context).primaryColor.withValues(alpha: 0.1) : t.card,
+                            border: Border.all(color: locationController.addressTypeIndex == index ? Theme.of(context).primaryColor : t.cardBorder)
                           ),
                           child: SizedBox(
                             height: 24, width: 24,
@@ -788,8 +782,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
           width: Dimensions.webMaxWidth,
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
           child: CustomButton(
-            radius: Dimensions.radiusSmall,
-            isBold: false,
+            radius: Dimensions.radiusExtraLarge * 2,
             isLoading: addressController.isLoading,
             buttonText: widget.forGuest ? 'done'.tr : widget.address == null ? 'save_location'.tr : 'update_address'.tr,
             onPressed: () async => _onSaveOrUpdateButtonPressed(locationController),
@@ -889,3 +882,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   }
 
 }
+
+// SUMMARY
+// Add or edit address screen with a map picker, address type choice, contact details and a save button, also used
+// to set a delivery address for guests.

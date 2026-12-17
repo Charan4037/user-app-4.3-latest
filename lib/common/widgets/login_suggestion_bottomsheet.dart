@@ -139,7 +139,7 @@ class LoginSuggestionBottomSheet extends StatelessWidget {
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 InkWell(
                   onTap: () =>Get.back(),
-                  child: Text("continue_as_guest".tr, style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeLarge))
+                  child: Text("continue_as_guest".tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge))
                 ),
                 const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -159,7 +159,7 @@ class LoginSuggestionBottomSheet extends StatelessWidget {
                         text: 'terms_and_conditions'.tr,
                         style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
-                          color: Colors.blueAccent,
+                          color: Theme.of(context).primaryColor,
                         ),
                         recognizer: TapGestureRecognizer()..onTap = () => Get.toNamed(RouteHelper.termsAndCondition),
                       ),
@@ -176,7 +176,7 @@ class LoginSuggestionBottomSheet extends StatelessWidget {
                         text: 'privacy_policy'.tr,
                         style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
-                          color: Colors.blueAccent,
+                          color: Theme.of(context).primaryColor,
                         ),
                         recognizer: TapGestureRecognizer()..onTap = () => Get.toNamed(RouteHelper.privacyPolicy),
                       ),

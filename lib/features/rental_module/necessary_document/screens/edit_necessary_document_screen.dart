@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/controllers/necessary_document_controller.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/domain/models/necessary_document_model.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/widgets/document_upload_field.dart';
@@ -60,12 +61,14 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).disabledColor.withValues(alpha: 0.08),
+      backgroundColor: t.page,
       // Nothing on file is an add, not an edit, and that cannot change while the screen is open.
       appBar: CustomAppBar(
         title: (_hasDocuments ? 'edit_necessary_document' : 'add_necessary_document').tr,
-        backButton: true,
+        backButton: true, backgroundColor: t.card,
       ),
       body: GetBuilder<NecessaryDocumentController>(builder: (documentController) {
         final DocumentRequirements? requirements = documentController.document?.requirements;
@@ -136,7 +139,7 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             child: CustomButton(
               buttonText: (_hasDocuments ? 'update' : 'save').tr,
-              radius: Dimensions.radiusDefault,
+              radius: Dimensions.radiusExtraLarge * 2,
               isLoading: documentController.isSaving,
               onPressed: () => _update(documentController, requirements),
             ),
@@ -176,10 +179,7 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }
@@ -198,13 +198,22 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
 
   Widget _label(BuildContext context, String label, {bool required = true}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
       child: RichText(text: TextSpan(children: [
-        TextSpan(text: label, style: robotoRegular.copyWith(
-          fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color,
+        TextSpan(text: label, style: robotoMedium.copyWith(
+          fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text,
         )),
         if(required) TextSpan(text: ' *', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error)),
       ])),
+    );
+  }
+
+  BoxDecoration _fieldDecoration(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+    return BoxDecoration(
+      color: t.fieldFill,
+      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+      border: Border.all(color: t.fieldBorder, width: 1.2),
     );
   }
 
@@ -226,13 +235,10 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
           onPicked(picked);
         }
       },
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 17),
+        decoration: _fieldDecoration(context),
         child: Row(children: [
           Icon(Icons.calendar_today_outlined, size: 18, color: Theme.of(context).disabledColor),
           const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -254,21 +260,15 @@ class _EditNecessaryDocumentScreenState extends State<EditNecessaryDocumentScree
     if(types.length == 1) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall + 4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 17),
+        decoration: _fieldDecoration(context),
         child: Text(types.first.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
       );
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      decoration: _fieldDecoration(context),
       child: DropdownButton<String>(
         value: types.contains(_identityType) ? _identityType : null,
         hint: Text('choose_one_identity'.tr, style: robotoRegular.copyWith(

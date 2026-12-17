@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/review/widgets/store_review_bottom_sheet.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_favourite_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
+import 'package:sixam_mart/common/widgets/brand_add_button.dart';
 import 'package:sixam_mart/common/widgets/food_item_card.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
@@ -427,7 +429,7 @@ class _StoreScreenState extends State<StoreScreen> {
         itemCount: rows.length + 1,
         itemBuilder: (context, i) {
           if (i == rows.length) {
-            return Container(color: Theme.of(context).cardColor, height: _cartBarHeight);
+            return SizedBox(height: _cartBarHeight);
           }
           return _buildStoreRow(context, rows[i], store, i + 2);
         },
@@ -443,9 +445,7 @@ class _StoreScreenState extends State<StoreScreen> {
         index: autoIndex,
         child: Container(
           key: _getSectionKey(row.catIndex),
-          margin: const EdgeInsets.only(top: 4),
-          color: Theme.of(context).cardColor,
-          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 28, Dimensions.paddingSizeDefault, 6),
+          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 24, Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
           child: Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
           ),
@@ -457,18 +457,18 @@ class _StoreScreenState extends State<StoreScreen> {
       key: ValueKey('row_$autoIndex'),
       controller: scrollController,
       index: autoIndex,
-      child: Container(
-        color: Theme.of(context).cardColor,
-        child: Column(children: [
-          if (!itemRow.isFirst) Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: 0.5)),
-          ),
-          ModuleHelper.getModule()?.moduleType == AppConstants.pharmacy
-              ? _StorePharmacyItemCard(data: itemRow.item, index: itemRow.indexInCat)
-              : _StoreCompactItemCard(data: itemRow.item, store: store, index: itemRow.indexInCat),
-        ]),
-      ),
+      child: ModuleHelper.getModule()?.moduleType == AppConstants.pharmacy
+          ? Container(
+              color: Theme.of(context).cardColor,
+              child: Column(children: [
+                if (!itemRow.isFirst) Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                  child: Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: 0.5)),
+                ),
+                _StorePharmacyItemCard(data: itemRow.item, index: itemRow.indexInCat),
+              ]),
+            )
+          : _StoreCompactItemCard(data: itemRow.item, store: store, index: itemRow.indexInCat),
     );
   }
 
@@ -626,7 +626,7 @@ class _StoreScreenState extends State<StoreScreen> {
         appBar: ResponsiveHelper.isDesktop(context) ? const WebMenuBar() : null,
         endDrawer: const MenuDrawer(),
         endDrawerEnableOpenDragGesture: false,
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: ProfileTokens.of(context).page,
         body: Stack(children: [
           GetBuilder<StoreController>(
             builder: (storeController) {
@@ -1137,7 +1137,9 @@ class _MobileStoreOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: Dimensions.webMaxWidth, color: Theme.of(context).cardColor,
+        width: Dimensions.webMaxWidth,
+        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+        color: Theme.of(context).cardColor,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
@@ -1145,7 +1147,7 @@ class _MobileStoreOverview extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.3), width: 2),
+                  border: Border.all(color: ProfileTokens.of(context).cardBorder),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -1169,7 +1171,7 @@ class _MobileStoreOverview extends StatelessWidget {
                   if((Get.find<StoreController>().vendorStores?.stores?.length ?? 0) > 1) GestureDetector(
                     onTap: () => VendorStoresBottomSheet.show(context, currentStoreId: store.id),
                     child: Text('${'more_from_same_vendor'.tr} >', maxLines: 1,
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.blueAccent),
+                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor),
                     ),
                   ),
                 ]),
@@ -1252,7 +1254,7 @@ class _StoreStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: Theme.of(context).disabledColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Dimensions.radiusMedium)),
+      decoration: BoxDecoration(color: ProfileTokens.of(context).page, borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2), border: Border.all(color: ProfileTokens.of(context).cardBorder)),
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
       child: Row(children: [
         Expanded(
@@ -1307,7 +1309,7 @@ class _StoreStatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 42, color: const Color(0xFFE2E2E2));
+    return Container(width: 1, height: 42, color: Theme.of(context).disabledColor.withValues(alpha: 0.25));
   }
 }
 
@@ -1361,7 +1363,7 @@ class _StoreAnnouncementScroller extends StatelessWidget {
     if (store.announcementActive == true && (store.announcementMessage ?? '').isNotEmpty) {
       offers.add(
         OfferCardData(title: 'announcement'.tr, message: store.announcementMessage ?? '',
-          imageUrl: Images.announcement, color: const Color(0xFFF1FFF9)
+          imageUrl: Images.announcement, color: const Color(0xFFFFF6EC)
         ),
       );
     }
@@ -1509,9 +1511,9 @@ class _MostPopularItemsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(width: double.infinity, color: Theme.of(context).cardColor,
+    return SizedBox(width: double.infinity,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SizedBox(height: 26),
+          const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
             child: Text('most_popular'.tr,
@@ -1522,7 +1524,7 @@ class _MostPopularItemsSection extends StatelessWidget {
           GetBuilder<FavouriteController>(
             builder: (favouriteController) {
               return SizedBox(
-                height: 310,
+                height: FoodItemCard.heightFor(158),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   primary: false,
@@ -1572,84 +1574,102 @@ class _StoreCompactItemCard extends StatelessWidget {
     final bool hasFreeDelivery = store.delivery == true && store.freeDelivery == true;
     final bool isAvailable = DateConverter.isAvailable(item.availableTimeStarts, item.availableTimeEnds);
 
-    return InkWell(
-      onTap: () => Get.find<ItemController>().navigateToItemPage(item, context, inStore: true, isCampaign: false, ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  item.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-                ),
-                const SizedBox(height: 7),
-                AvgReviewWidget(avgRating: item.avgRating ?? 0, ratingCount: item.ratingCount ?? 0),
-                if (AvgReviewWidget.showRating(item.avgRating ?? 0)) const SizedBox(height: 9),
-                Row(children: [
-                  Text(
-                    PriceConverter.convertPrice(item.price, discount: item.discount, discountType: item.discountType),
-                    textDirection: TextDirection.ltr,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                  ),
-                  if (hasDiscount) ...[
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(
-                      PriceConverter.convertPrice(item.price),
-                      textDirection: TextDirection.ltr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
-                    )),
-                  ],
-                ]),
-                const SizedBox(height: 12),
-                Wrap(spacing: 7, runSpacing: 7, children: [
-                  if (hasDiscount)_SmallDealBadge(text: _discountBadgeText(item), textDirection: TextDirection.ltr),
-                  if (hasFreeDelivery) _SmallDealBadge(text: 'free'.tr, icon: Icons.pedal_bike_outlined, soft: true),
-                ]),
-              ]),
-            ),
-          ),
-          SizedBox(width: 132, height: 132,
-            child: ClipRRect(borderRadius: BorderRadius.circular(12),
-              child: Stack(children: [
-                Positioned.fill(
-                  child: CustomImage(image: item.imageFullUrl ?? '', fit: BoxFit.cover, placeholder: Images.placeholder,
-                    cacheWidth: ImageCacheHelper.pixels(context, 132),
-                  ),
-                ),
-                Positioned(top: 8, left: 8,
-                  child: Row(children: [
-                    if (item.isStoreHalalActive == true && item.isHalalItem == true)
-                      const _ImageRoundBadge(assetPath: Images.halalTag),
+    final ProfileTokens tokens = ProfileTokens.of(context);
 
-                    if (item.isStoreHalalActive == true && item.isHalalItem == true && item.veg == 1) const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                    if (item.veg == 1)const _ImageRoundBadge(assetPath: Images.vegTag),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall + 2),
+      decoration: tokens.cardDecoration(),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Get.find<ItemController>().navigateToItemPage(item, context, inStore: true, isCampaign: false, ),
+          child: SizedBox(
+            height: 128,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(
+                width: 120,
+                child: Stack(children: [
+                  Positioned.fill(
+                    child: CustomImage(image: item.imageFullUrl ?? '', fit: BoxFit.cover, placeholder: Images.placeholder,
+                      cacheWidth: ImageCacheHelper.pixels(context, 120),
+                    ),
+                  ),
+                  if (hasDiscount) Positioned(top: 8, left: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).primaryColor,
+                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(Dimensions.radiusDefault)),
+                      ),
+                      child: Text(_discountBadgeText(item), textDirection: TextDirection.ltr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white)),
+                    ),
+                  ),
+                  Positioned(bottom: 8, left: 8,
+                    child: Row(children: [
+                      if (item.isStoreHalalActive == true && item.isHalalItem == true)
+                        const _ImageRoundBadge(assetPath: Images.halalTag),
+
+                      if (item.isStoreHalalActive == true && item.isHalalItem == true && item.veg == 1) const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                      if (item.veg == 1)const _ImageRoundBadge(assetPath: Images.vegTag),
+                    ]),
+                  ),
+                  if (!isAvailable) const NotAvailableWidget(isStore: false, radius: 0),
+                ]),
+              ),
+
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault - 2, Dimensions.paddingSizeSmall + 2, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall + 2),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Text(
+                          item.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text, height: 1.15),
+                        ),
+                      ),
+                      GetBuilder<FavouriteController>(
+                        builder: (favouriteController) {
+                          final bool isWished = favouriteController.wishItemIdList.contains(item.id);
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: CustomFavouriteWidget(item: item, isWished: isWished, size: 22),
+                          );
+                        },
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    AvgReviewWidget(avgRating: item.avgRating ?? 0, ratingCount: item.ratingCount ?? 0),
+                    if (hasFreeDelivery) Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: _SmallDealBadge(text: 'free'.tr, icon: Icons.pedal_bike_outlined, soft: true),
+                    ),
+                    const Spacer(),
+                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                          Text(
+                            PriceConverter.convertPrice(item.price, discount: item.discount, discountType: item.discountType),
+                            textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
+                          ),
+                          if (hasDiscount) Text(
+                            PriceConverter.convertPrice(item.price),
+                            textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textMuted, decoration: TextDecoration.lineThrough),
+                          ),
+                        ]),
+                      ),
+                      if (isAvailable) CartCountView(item: item, index: index, inStore: true, addBuilder: (context, isAdding) => BrandAddButton(isAdding: isAdding)),
+                    ]),
                   ]),
                 ),
-                Positioned(top: 8, right: 8,
-                  child: GetBuilder<FavouriteController>(
-                    builder: (favouriteController) {
-                      final bool isWished = favouriteController.wishItemIdList.contains(item.id);
-                      return _CardCircleButton(
-                        size: 28,
-                        child: CustomFavouriteWidget(item: item, isWished: isWished, size: 21),
-                      );
-                    },
-                  ),
-                ),
-                if(isAvailable) Positioned(right: 7, bottom: 7,
-                  child: CartCountView(item: item, index: index, inStore: true, child: const _AddSquareButton(size: 36)),
-                ),
-
-                if (!isAvailable) const NotAvailableWidget(isStore: false, radius: 12),
-              ]),
-            ),
+              ),
+            ]),
           ),
-        ]),
+        ),
       ),
     );
   }
@@ -1940,25 +1960,6 @@ class _CardCircleButton extends StatelessWidget {
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 6, offset: Offset(0, 2))],
       ),
       child: child,
-    );
-  }
-}
-
-class _AddSquareButton extends StatelessWidget {
-  final double size;
-
-  const _AddSquareButton({required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(width: size, height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 10, offset: Offset(0, 3))],
-      ),
-      child: const Icon(Icons.add, size: 24, color: Color(0xFF111111)),
     );
   }
 }

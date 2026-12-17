@@ -142,13 +142,17 @@ class VerificationScreenState extends State<VerificationScreen> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: context.width > 850 ? 50 : Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-                child: MaterialPinField(
+                child: LayoutBuilder(builder: (context, constraints) {
+                  const double spacing = 8;
+                  final double cellWidth = ((constraints.maxWidth - spacing * 5) / 6).clamp(34.0, 50.0);
+                  return MaterialPinField(
                   length: 6,
                   pinController: _pinController,
                   keyboardType: TextInputType.number,
                   theme: MaterialPinTheme(
                     shape: MaterialPinShape.outlined,
-                    cellSize: const Size(50, 60),
+                    cellSize: Size(cellWidth, 60),
+                    spacing: spacing,
                     borderWidth: borderWidth,
                     focusedBorderWidth: borderWidth,
                     errorBorderWidth: borderWidth,
@@ -163,7 +167,8 @@ class VerificationScreenState extends State<VerificationScreen> {
                     animationDuration: const Duration(milliseconds: 300),
                   ),
                   onChanged: verificationController.updateVerificationCode,
-                ),
+                  );
+                }),
               ),
 
               Text(

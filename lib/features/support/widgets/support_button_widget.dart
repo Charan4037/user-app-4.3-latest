@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
+import 'package:sixam_mart/common/widgets/profile_icon_tile_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
-import 'package:flutter/material.dart';
 
 class SupportButtonWidget extends StatelessWidget {
   final IconData icon;
@@ -12,35 +14,32 @@ class SupportButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return InkWell(
       onTap: onTap as void Function()?,
+      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
       child: Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          color: Theme.of(context).cardColor,
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-        ),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-
-          Container(
-            height: 40, width: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.2),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        decoration: t.cardDecoration(),
+        child: Row(children: [
+          ProfileIconTile(icon: icon, color: color, size: 44),
+          const SizedBox(width: Dimensions.paddingSizeDefault),
 
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: color)),
+            Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text)),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(info!, style: robotoRegular, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(info ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: color), maxLines: 2, overflow: TextOverflow.ellipsis),
           ])),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
 
+          Icon(Icons.chevron_right, color: t.chevron),
         ]),
       ),
     );
   }
 }
+
+// SUMMARY
+// Outlined contact card used on the Help & Support page. Shows a coloured icon tile, a bold title and the contact detail in colour,
+// and runs the given action when tapped.

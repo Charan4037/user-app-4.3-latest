@@ -8,6 +8,7 @@ import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/features/category/controllers/category_controller.dart';
 import 'package:sixam_mart/common/widgets/offer_card_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -23,90 +24,137 @@ class FeaturedStoreCard extends StatelessWidget {
   final bool isQuick;
   final GestureTapCallback? onTap;
   final bool? isFeatured;
-  const FeaturedStoreCard({super.key, required this.data, this.width, this.imageHeight = 150.0, required this.isQuick, this.onTap, this.isFeatured = false});
+  const FeaturedStoreCard({
+    super.key,
+    required this.data,
+    this.width,
+    this.imageHeight = 150.0,
+    required this.isQuick,
+    this.onTap,
+    this.isFeatured = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-
     double discount = data.discount?.discount ?? 0;
     String discountType = data.discount?.discountType ?? '';
-    bool isRightSide = Get.find<SplashController>().configModel!.currencySymbolDirection == 'right';
-    String currencySymbol = Get.find<SplashController>().configModel!.currencySymbol!;
+    bool isRightSide =
+        Get.find<SplashController>().configModel!.currencySymbolDirection ==
+        'right';
+    String currencySymbol =
+        Get.find<SplashController>().configModel!.currencySymbol!;
 
-    return CustomInkWell(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _TopPickImageHeader(
-              data: data,
-              imageHeight: imageHeight,
-              favoriteButtonSize: 22,
-              favoriteIconSize: 13,
-              isQuick: isQuick,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeSmall),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            data.verifiedSeller == 1 ? Image.asset(Images.verifiedBadge2, width: 16, height: 16) : const SizedBox.shrink(),
-                            SizedBox(width: data.verifiedSeller == 1 ? 5 : 0),
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final String discountLabel =
+        '${(isRightSide || discountType == 'percent') ? '' : currencySymbol}-${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}${discountType == 'percent'
+            ? '%'
+            : isRightSide
+            ? currencySymbol
+            : ''}';
 
-                            Flexible(
-                              child: Text(
-                                data.name ?? '',
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: CustomInkWell(
+        onTap: onTap,
+        radius: Dimensions.radiusLarge,
+        child: Container(
+          width: width,
+          clipBehavior: Clip.antiAlias,
+          decoration: tokens.cardDecoration(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _TopPickImageHeader(
+                data: data,
+                imageHeight: imageHeight,
+                discountLabel: discount > 0 ? discountLabel : null,
+                isQuick: isQuick,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              data.verifiedSeller == 1
+                                  ? Image.asset(
+                                      Images.verifiedBadge2,
+                                      width: 16,
+                                      height: 16,
+                                    )
+                                  : const SizedBox.shrink(),
+                              SizedBox(width: data.verifiedSeller == 1 ? 5 : 0),
+
+                              Flexible(
+                                child: Text(
+                                  data.name ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: robotoBold.copyWith(
+                                    fontSize: Dimensions.fontSizeLarge,
+                                    color: tokens.text,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      _TopPickRating(
-                        rating: data.avgRating ?? 0,
-                        reviewCount: data.ratingCount ?? data.reviewsCount ?? 0,
+                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                        _TopPickRating(
+                          rating: data.avgRating ?? 0,
+                          reviewCount:
+                              data.ratingCount ?? data.reviewsCount ?? 0,
+                        ),
+                      ],
+                    ),
+
+                    if (!isFeatured! &&
+                        ((data.categoryIds?.isNotEmpty ?? false) ||
+                            (data.categoryNames?.isNotEmpty ?? false))) ...[
+                      const SizedBox(height: 2),
+                      _CategoryTagsRow(
+                        categoryIds: data.categoryIds ?? const <int>[],
+                        categoryNames: data.categoryNames,
                       ),
                     ],
-                  ),
 
-                  if (!isFeatured! && ((data.categoryIds?.isNotEmpty ?? false) || (data.categoryNames?.isNotEmpty ?? false))) ...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    _CategoryTagsRow(categoryIds: data.categoryIds ?? const <int>[], categoryNames: data.categoryNames),
+                    const SizedBox(
+                      height: Dimensions.paddingSizeExtraSmall + 1,
+                    ),
+                    _TopPickMetaRow(data: data),
+
+                    if ((data.freeDelivery ?? false) ||
+                        data.offerLabel != null) ...[
+                      const SizedBox(
+                        height: Dimensions.paddingSizeExtraSmall + 1,
+                      ),
+                      Wrap(
+                        spacing: Dimensions.paddingSizeExtraSmall,
+                        runSpacing: Dimensions.paddingSizeExtraSmall,
+                        children: [
+                          if (data.freeDelivery ?? false)
+                            OfferCardWidget(
+                              label: 'free'.tr,
+                              iconData: Icons.directions_bike_outlined,
+                            ),
+                          if (data.offerLabel != null)
+                            OfferCardWidget(
+                              label: data.offerLabel!,
+                              iconData: Icons.discount,
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall - 1),
-                  _TopPickMetaRow(data: data),
-
-                  ...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-
-                      if(data.discount != null && data.discount?.discount != 0.0)
-                        OfferCardWidget(
-                          label: discount > 0 ? '${(isRightSide || discountType == 'percent') ? '' : currencySymbol}-$discount${discountType == 'percent' ? '%' : isRightSide ? currencySymbol : ''}' : 'free_delivery'.tr,
-                          textDirection: discount > 0 ? TextDirection.ltr : null,
-                        ),
-                      if(data.freeDelivery ?? false)
-                        OfferCardWidget(label: 'free'.tr,iconData: Icons.directions_bike_outlined),
-                      if(data.offerLabel != null)
-                        OfferCardWidget(label: data.offerLabel! ,iconData: Icons.discount),
-                    ]),
-                  ],
-              ]),
-            ),
-          ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -116,12 +164,14 @@ class FeaturedStoreCard extends StatelessWidget {
 class _TopPickImageHeader extends StatelessWidget {
   final Store data;
   final double imageHeight;
-  final double favoriteButtonSize;
-  final double favoriteIconSize;
+  final String? discountLabel;
   final bool isQuick;
 
   const _TopPickImageHeader({
-    required this.data, required this.imageHeight, required this.favoriteButtonSize, required this.favoriteIconSize, required this.isQuick,
+    required this.data,
+    required this.imageHeight,
+    required this.discountLabel,
+    required this.isQuick,
   });
 
   @override
@@ -133,85 +183,171 @@ class _TopPickImageHeader extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: LayoutBuilder(builder: (BuildContext context, BoxConstraints constraints) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                child: CustomImage(image: data.coverPhotoFullUrl ?? '', fit: BoxFit.cover,
-                  cacheWidth: ImageCacheHelper.pixels(context, constraints.maxWidth),
-                  cacheHeight: ImageCacheHelper.pixels(context, constraints.maxHeight),
-                ),
-              );
-            }),
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                return CustomImage(
+                  image: data.coverPhotoFullUrl ?? '',
+                  fit: BoxFit.cover,
+                  cacheWidth: ImageCacheHelper.pixels(
+                    context,
+                    constraints.maxWidth,
+                  ),
+                  cacheHeight: ImageCacheHelper.pixels(
+                    context,
+                    constraints.maxHeight,
+                  ),
+                );
+              },
+            ),
           ),
 
           isAvailable
-              ? const Positioned(top: 0, right: 0, left: 0, bottom: 0, child: SizedBox())
-              : NotAvailableWidget(isStore: true, store: data, fontSize: Dimensions.fontSizeExtraSmall, isAllSideRound: true, radius: Dimensions.radiusLarge,),
+              ? const Positioned(
+                  top: 0,
+                  right: 0,
+                  left: 0,
+                  bottom: 0,
+                  child: SizedBox(),
+                )
+              : NotAvailableWidget(
+                  isStore: true,
+                  store: data,
+                  fontSize: Dimensions.fontSizeExtraSmall,
+                  isAllSideRound: true,
+                  radius: 0,
+                ),
 
           AddFavouriteView(
-            top: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
-            item: null, storeId: data.id,
+            top: Dimensions.paddingSizeSmall,
+            right: Dimensions.paddingSizeSmall,
+            item: null,
+            storeId: data.id,
           ),
+
+          if (discountLabel != null)
+            Positioned(
+              top: Dimensions.paddingSizeSmall,
+              left: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeSmall,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                  borderRadius: const BorderRadius.horizontal(
+                    right: Radius.circular(Dimensions.radiusDefault),
+                  ),
+                ),
+                child: Text(
+                  discountLabel!,
+                  textDirection: TextDirection.ltr,
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
 
           Positioned(
             left: Dimensions.paddingSizeSmall,
             bottom: Dimensions.paddingSizeSmall,
-            child: Row(spacing: Dimensions.paddingSizeExtraSmall,
+            child: Row(
+              spacing: Dimensions.paddingSizeExtraSmall,
               children: [
-                if(data.isNew ?? false) Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                  decoration: const BoxDecoration(
-                    color: Color(0xffEFB135),
-                    borderRadius: BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                  ),
-                  child: Text("new".tr, style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),),
-                ),
-
-                if(data.proDiscount != null) Container(
-                  decoration: BoxDecoration(
-                    color: Colors.blueAccent.withAlpha(200),
-                    borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                  ),
-                  padding: const EdgeInsets.all(2),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.star, color: Colors.red, size: 12,),
-                            Text("pro".tr, style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: const Color(0xffAA4949)),)
-                          ],
-                        ),
+                if (data.isNew ?? false)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Dimensions.paddingSizeExtraSmall,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Color(0xffEFB135),
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(Dimensions.radiusDefault),
                       ),
-
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall,),
-                      Text('-${data.proDiscount?.discount ?? '0.0'}%', textDirection: TextDirection.ltr, style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Colors.white),)
-                    ],
+                    ),
+                    child: Text(
+                      "new".tr,
+                      style: robotoSemiBold.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
 
+                if (data.proDiscount != null)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withAlpha(200),
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(Dimensions.radiusDefault),
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(2),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(Dimensions.radiusDefault),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.star,
+                                color: Colors.red,
+                                size: 12,
+                              ),
+                              Text(
+                                "pro".tr,
+                                style: robotoSemiBold.copyWith(
+                                  fontSize: Dimensions.fontSizeExtraSmall,
+                                  color: const Color(0xffAA4949),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                        Text(
+                          '-${data.proDiscount?.discount ?? '0.0'}%',
+                          textDirection: TextDirection.ltr,
+                          style: robotoSemiBold.copyWith(
+                            fontSize: Dimensions.fontSizeExtraSmall,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
 
-          if(data.ad == 1) Positioned(
-            right:  Dimensions.paddingSizeSmall,
-            bottom: Dimensions.paddingSizeSmall,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                color: Colors.black.withAlpha(100),
+          if (data.ad == 1)
+            Positioned(
+              right: Dimensions.paddingSizeSmall,
+              bottom: Dimensions.paddingSizeSmall,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                  color: Colors.black.withAlpha(100),
+                ),
+                child: Text(
+                  "AD",
+                  style: robotoBold.copyWith(
+                    color: Colors.white,
+                    fontSize: Dimensions.fontSizeSmall,
+                  ),
+                ),
               ),
-              child: Text("AD", style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
             ),
-          ),
-
         ],
       ),
     );
@@ -222,33 +358,42 @@ class _TopPickRating extends StatelessWidget {
   final double rating;
   final int reviewCount;
 
-  const _TopPickRating({required this.rating, required this.reviewCount,});
+  const _TopPickRating({required this.rating, required this.reviewCount});
 
   @override
   Widget build(BuildContext context) {
-    if(rating == 0) return const SizedBox.shrink();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.star_rounded,
-          size: Dimensions.fontSizeDefault,
-          color: const Color(0xFFFFB400),
-        ),
-        const SizedBox(width: 3),
-        Text(
-          rating.toStringAsFixed(1),
-          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color,),
-        ),
-        const SizedBox(width: 2),
-        Flexible(
-          child: Text(
-            '($reviewCount)',
-            overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor,),
+    if (rating == 0) return const SizedBox.shrink();
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(
+          0xFFF5A623,
+        ).withValues(alpha: tokens.dark ? 0.18 : 0.14),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.star_rounded, size: 14, color: Color(0xFFF5A623)),
+          const SizedBox(width: 2),
+          Text(
+            rating.toStringAsFixed(1),
+            style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: tokens.text,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 2),
+          Text(
+            '($reviewCount)',
+            style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: tokens.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -256,24 +401,36 @@ class _TopPickRating extends StatelessWidget {
 class _TopPickMetaRow extends StatelessWidget {
   final Store data;
 
-  const _TopPickMetaRow({required this.data,});
+  const _TopPickMetaRow({required this.data});
 
   @override
   Widget build(BuildContext context) {
     final String timeText = data.deliveryTime ?? '';
-    final double? meters = data.distance ?? (data.distanceKm != null ? data.distanceKm! * 1000 : null);
-    final String? distLabel = data.distanceLabel ?? (meters != null ? formatDistance(meters) : null);
+    final double? meters =
+        data.distance ??
+        (data.distanceKm != null ? data.distanceKm! * 1000 : null);
+    final String? distLabel =
+        data.distanceLabel ?? (meters != null ? formatDistance(meters) : null);
     final String distText = distLabel != null ? ' ($distLabel)' : '';
     final String label = '$timeText$distText'.trim();
     if (label.isEmpty) return const SizedBox.shrink();
 
     return Row(
       children: [
-        Icon(Icons.access_time_filled_rounded, size: 14, color: Theme.of(context).disabledColor),
+        Icon(
+          Icons.access_time_rounded,
+          size: 14,
+          color: ProfileTokens.of(context).textSecondary,
+        ),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(label, overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: ProfileTokens.of(context).textSecondary,
+            ),
           ),
         ),
       ],
@@ -288,9 +445,11 @@ class _CategoryTagsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<String> names = categoryNames?.where((n) => n.isNotEmpty).toList() ?? const <String>[];
+    List<String> names =
+        categoryNames?.where((n) => n.isNotEmpty).toList() ?? const <String>[];
     if (names.isEmpty) {
-      if (!Get.isRegistered<CategoryController>()) return const SizedBox.shrink();
+      if (!Get.isRegistered<CategoryController>())
+        return const SizedBox.shrink();
       final CategoryController cc = Get.find<CategoryController>();
       names = categoryIds
           .map((id) => cc.getCategoryNameById(id) ?? '')
@@ -304,7 +463,7 @@ class _CategoryTagsRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: robotoRegular.copyWith(
         fontSize: Dimensions.fontSizeSmall,
-        color: Theme.of(context).disabledColor,
+        color: ProfileTokens.of(context).textSecondary,
       ),
     );
   }
@@ -318,3 +477,6 @@ String formatDistance(double distanceInMeters) {
     return '${km.toStringAsFixed(1)} km';
   }
 }
+
+// SUMMARY
+// Store card used in carousels and lists across the app. Shows the store cover, name, rating and delivery time inside a bordered card, and opens the store on tap.

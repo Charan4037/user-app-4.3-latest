@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -101,7 +102,8 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
         }
       },
       child: Scaffold(
-        appBar: CustomAppBar(title: 'vendor_registration'.tr, onBackPressed: () => _showBackPressedDialogue('your_registration_not_setup_yet'.tr)),
+        backgroundColor: ProfileTokens.of(context).page,
+        appBar: CustomAppBar(title: 'vendor_registration'.tr, backgroundColor: ProfileTokens.of(context).card, onBackPressed: () => _showBackPressedDialogue('your_registration_not_setup_yet'.tr)),
         endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
         body: SafeArea(child: GetBuilder<StoreRegistrationController>(builder: (storeRegController) {
 
@@ -243,8 +245,9 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
 
             Container(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-              color: Theme.of(context).cardColor,
+              color: ProfileTokens.of(context).card,
               child: Center(child: SizedBox(width: Dimensions.webMaxWidth, child: CustomButton(
+                radius: Dimensions.radiusExtraLarge * 2,
                 buttonText: 'verify_and_registration'.tr,
                 isLoading: storeRegController.isLoading,
                 onPressed: () => _saveInformation(storeRegController),
@@ -416,10 +419,7 @@ class _SectionCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
         const SizedBox(height: Dimensions.paddingSizeDefault),

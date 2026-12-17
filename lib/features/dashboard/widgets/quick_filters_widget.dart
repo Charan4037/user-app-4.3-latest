@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/dashboard/screens/dashboard_screen.dart';
 import 'package:sixam_mart/features/home/screens/all_stores_screen.dart';
 import 'package:sixam_mart/features/offer/offer_screen.dart';
@@ -82,12 +83,12 @@ class _QuickFilterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
+    final ProfileTokens tokens = ProfileTokens.of(context);
     final BorderRadius radius = BorderRadius.circular(Dimensions.radiusExtraLarge + Dimensions.radiusSmall);
 
     return Center(
       child: Material(
-        color: Theme.of(context).cardColor,
+        color: tokens.card,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -99,7 +100,7 @@ class _QuickFilterCard extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: borderColor, width: 1.5),
+              border: Border.all(color: tokens.cardBorder),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -137,3 +138,6 @@ class FoodModuleQuickFilterItem {
     this.color,
   });
 }
+
+// SUMMARY
+// Row of quick filter chips (Offers, Express Delivery, Top Rated) under the Food home search. Each chip opens its matching store list.

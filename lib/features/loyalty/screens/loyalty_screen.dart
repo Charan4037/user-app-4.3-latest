@@ -16,6 +16,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/web_page_title_widget.dart';
 
 class LoyaltyScreen extends StatefulWidget {
@@ -74,6 +75,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
+    final ProfileTokens t = ProfileTokens.of(context);
 
     return PopScope(
       canPop:  Navigator.canPop(context),
@@ -85,9 +87,9 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: t.page,
         endDrawer: const MenuDrawer(),endDrawerEnableOpenDragGesture: false,
-        appBar: CustomAppBar(title: 'loyalty_points'.tr, backButton: true, onBackPressed: () {
+        appBar: CustomAppBar(title: 'loyalty_points'.tr, backButton: true, backgroundColor: t.card, onBackPressed: () {
           if(widget.fromNotification) {
             Get.offAllNamed(RouteHelper.getInitialRoute());
           }else {
@@ -184,3 +186,6 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
     );
   }
 }
+
+// SUMMARY
+// Loyalty points page. Shows the points card, a convert-to-wallet button and the paged point history, with the signed-out and loading states.

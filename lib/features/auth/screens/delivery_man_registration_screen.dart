@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -118,8 +119,8 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
-        appBar: CustomAppBar(title: 'delivery_man_registration'.tr, onBackPressed: (){
+        backgroundColor: ProfileTokens.of(context).page,
+        appBar: CustomAppBar(title: 'delivery_man_registration'.tr, backgroundColor: ProfileTokens.of(context).card, onBackPressed: (){
           if(Get.find<DeliverymanRegistrationController>().dmStatus != DMRegistrationSteps.stepOne){
             Get.find<DeliverymanRegistrationController>().dmStatusChange(DMRegistrationSteps.stepOne);
             setState(() {
@@ -369,7 +370,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
                                         Text(
                                           'click_to_add'.tr,
-                                          style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                                         ),
                                       ]),
                                     ),
@@ -691,7 +692,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
                                               Text(
                                                 'click_to_add'.tr,
-                                                style: robotoMedium.copyWith(color: Colors.blueAccent, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                                                style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                                               ),
                                             ]),
                                           ),
@@ -784,11 +785,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   const SizedBox(height: Dimensions.paddingSizeLarge),
 
                   Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                    ),
+                    decoration: ProfileTokens.of(context).cardDecoration(),
                     padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
                     child: Column(children: [
                       Text('delivery_man_registration'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
@@ -962,11 +959,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   const SizedBox(height: Dimensions.paddingSizeLarge),
 
                   Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                    ),
+                    decoration: ProfileTokens.of(context).cardDecoration(),
                     padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
                     child: Column(children: [
                       Row(children: [
@@ -1275,7 +1268,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     return GetBuilder<DeliverymanRegistrationController>(builder: (deliverymanRegistrationController) {
         return CustomButton(
           isBold: ResponsiveHelper.isDesktop(context) ? false : true,
-          radius: ResponsiveHelper.isDesktop(context) ? Dimensions.radiusSmall : Dimensions.radiusDefault,
+          radius: ResponsiveHelper.isDesktop(context) ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge * 2,
           isLoading: deliverymanRegistrationController.isLoading,
           buttonText: deliverymanRegistrationController.dmStatus == DMRegistrationSteps.stepOne ? 'next'.tr : 'submit'.tr,
           margin: EdgeInsets.all((ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isWeb()) ? 0 : Dimensions.paddingSizeSmall),
@@ -1432,16 +1425,12 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
   Widget sectionCard({required String title, required Widget child}) {
     return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+          Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
           child,
         ],
@@ -1450,3 +1439,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
   }
 }
 
+// SUMMARY
+// Delivery man registration form in two steps (general and additional info), with images, vehicle and zone choices,
+// terms acceptance and submit.

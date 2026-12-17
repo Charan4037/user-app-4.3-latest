@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/common/widgets/back_to_top.dart';
 import 'package:sixam_mart/common/widgets/lazy_sliver.dart';
@@ -365,11 +366,8 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
       final bool showPinnedExploreRestaurantFilter = !isHomeModule && _isSearchPinned && _isExploreRestaurantFilterPinned;
 
       final bool isDark = Get.find<ThemeController>().darkTheme;
-      final Color topStatusBarColor = Color.alphaBlend(
-        Theme.of(context).disabledColor.withAlpha(30),
-        Theme.of(context).cardColor,
-      );
-      final Color statusBarColor = (_isSearchPinned || _isTopHeaderScrolledOut) ? Theme.of(context).cardColor : topStatusBarColor;
+      final bool headerVisible = !(_isSearchPinned || _isTopHeaderScrolledOut);
+      final Color statusBarColor = headerVisible ? ProfileTokens.of(context).headerColor : Theme.of(context).cardColor;
 
       if (!ResponsiveHelper.isWeb()) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -382,12 +380,12 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle(
           statusBarColor: statusBarColor,
-          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          statusBarIconBrightness: isDark || headerVisible ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark || headerVisible ? Brightness.dark : Brightness.light,
         ),
         child: Scaffold(
         extendBody: true,
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: selectedModuleType == AppConstants.food || selectedModuleType == AppConstants.parcel ? ProfileTokens.of(context).page : Theme.of(context).cardColor,
         body: Column(
           children: [
             Container(height: MediaQuery.paddingOf(context).top, color: statusBarColor),
@@ -406,7 +404,7 @@ class _MainScreenState extends State<MainScreen> with AutomaticKeepAliveClientMi
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    SliverToBoxAdapter(child: TopHeaderWidget(key: _topHeaderKey, isHomeModule: isHomeModule, isParcelModule: isParcelModule, showModuleTabs: !isSingleModule)),
+                    SliverToBoxAdapter(child: TopHeaderWidget(key: _topHeaderKey, isHomeModule: isHomeModule, isParcelModule: isParcelModule, showModuleTabs: !isSingleModule, attachedToSearch: selectedModuleType != AppConstants.parcel && selectedModuleType != AppConstants.taxi && selectedModuleType != AppConstants.ride)),
 
                     if(isHomeModule) HomeNewScreen(searchHeaderKey: _searchHeaderKey, isSearchPinned: _isSearchPinned),
                     if(selectedModuleType == AppConstants.grocery) GroceryModuleScreen(searchHeaderKey: _searchHeaderKey, exploreRestaurantKey: _exploreRestaurantFilterKey, scrollController: _scrollController, isSearchPinned: _isSearchPinned,),

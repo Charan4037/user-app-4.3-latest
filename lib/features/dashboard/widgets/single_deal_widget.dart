@@ -1,44 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:sixam_mart/common/widgets/custom_asset_image_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 
 class SingleDealWidget extends StatelessWidget {
-  final Color beginColor;
-  final Color endColor;
   final String title;
   final String subTitle;
   final Function? onTap;
   final String? image;
 
-  const SingleDealWidget({super.key, required this.title, required this.subTitle, required this.beginColor, required this.endColor, this.onTap, this.image});
+  const SingleDealWidget({super.key, required this.title, required this.subTitle, this.onTap, this.image});
 
   @override
   Widget build(BuildContext context) {
-    // Taken from the theme rather than fixed: the callers tint these cards with a
-    // translucent colour, so in dark mode the band composites dark and black text on it
-    // could not be read. Light mode resolves to the same near-black it used before.
-    final Color foreground = Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87;
+    final Color start = ProfileTokens.of(context).headerColor;
+    final Color end = Color.lerp(start, Colors.black, 0.3)!;
 
     return GestureDetector(
-      onTap: (){
-        onTap?.call();
-      },
+      onTap: () => onTap?.call(),
       child: Container(
-        height: 70,
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall,),
+        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault - 2),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [beginColor, endColor,],
-          ),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [start, end]),
         ),
         child: Row(
           children: [
-            CustomAssetImageWidget(image ?? Images.fireIcon, height: 32, width: 32,),
+            Container(
+              height: 44, width: 44,
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: CustomAssetImageWidget(image ?? Images.fireIcon, height: 26, width: 26),
+            ),
             const SizedBox(width: Dimensions.paddingSizeDefault),
 
             Expanded(
@@ -50,23 +47,24 @@ class SingleDealWidget extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: foreground),
+                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.white),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     subTitle,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor,),
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white.withValues(alpha: 0.85)),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
 
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 20,
-              color: foreground,
+            Container(
+              height: 32, width: 32,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), shape: BoxShape.circle),
+              child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
             ),
           ],
         ),
@@ -74,3 +72,6 @@ class SingleDealWidget extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Promo banner on a brand-colour gradient with a round icon, title, subtitle and an arrow. Used for offers and help prompts on the module homes.

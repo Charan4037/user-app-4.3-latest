@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -12,89 +13,74 @@ class OfflineSuccessDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-      child: Container(
-        width: 500,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+    final ProfileTokens t = ProfileTokens.of(context);
+
+    return DialogFrame(
+      maxWidth: 500,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        DialogBadge(icon: Icons.check_circle_outline, color: t.brand),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        Text(
+          'order_payment_details_submitted_successfully'.tr,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text),
+          textAlign: TextAlign.center,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeLarge),
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.check_circle, size: 70, color: Theme.of(context).primaryColor),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Text(
-              'order_payment_details_submitted_successfully'.tr ,
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-              textAlign: TextAlign.center,
+        RichText(textAlign: TextAlign.center, text: TextSpan(children: [
+          TextSpan(text: 'after_verify_payment_details_your_order'.tr, style: robotoRegular.copyWith(color: t.textSecondary)),
+          TextSpan(text: ' #$orderId ', style: robotoBold.copyWith(color: t.brand)),
+          TextSpan(text: 'will_be_confirmed'.tr, style: robotoRegular.copyWith(color: t.textSecondary)),
+        ])),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        GetBuilder<OrderController>(builder: (orderController) {
+          return Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: t.fieldFill,
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+              border: Border.all(color: t.cardBorder),
             ),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('payment_info'.tr, style: robotoBold.copyWith(color: t.text)),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            RichText(textAlign: TextAlign.center, text: TextSpan(children: [
-              TextSpan(text: 'after_verify_payment_details_your_order'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.4))),
-              TextSpan(text: ' #$orderId ', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
-              TextSpan(text: 'will_be_confirmed'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.4))),
-            ])),
-            const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-            GetBuilder<OrderController>(
-                builder: (orderController) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                      border: Border.all(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.2)),
-                    ),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('payment_info'.tr, style: robotoBold),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        orderController.trackModel != null ? ListView.builder(
-                            itemCount: orderController.trackModel!.offlinePayment!.input!.length,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index){
-                              Input data = orderController.trackModel!.offlinePayment!.input![index];
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Expanded(flex: 4, child: Text(data.userInput.toString().replaceAll('_', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.6)))),
-                                  const Text(': '),
-                                  Expanded(flex: 8, child: Text(data.userData.toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoMedium)),
-                                ]),
-                              );
-                            }) : const SizedBox(),
-                      ],
-                    ),
+              orderController.trackModel != null ? ListView.builder(
+                itemCount: orderController.trackModel!.offlinePayment!.input!.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemBuilder: (context, index) {
+                  Input data = orderController.trackModel!.offlinePayment!.input![index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(flex: 4, child: Text(data.userInput.toString().replaceAll('_', ' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(color: t.textSecondary))),
+                      Text(': ', style: robotoMedium.copyWith(color: t.textSecondary)),
+                      Expanded(flex: 8, child: Text(data.userData.toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(color: t.text))),
+                    ]),
                   );
-                }
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+                },
+              ) : const SizedBox(),
+            ]),
+          );
+        }),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            RichText(textAlign: TextAlign.center, text: TextSpan(children: [
-              TextSpan(text: '*', style: robotoMedium.copyWith(color: Colors.red)),
-              TextSpan(text: 'offline_order_note'.tr, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.7))),
-            ])),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+        RichText(textAlign: TextAlign.center, text: TextSpan(children: [
+          TextSpan(text: '*', style: robotoMedium.copyWith(color: Colors.red)),
+          TextSpan(text: 'offline_order_note'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary)),
+        ])),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
 
-            CustomButton(
-              width: 100, height: 40,
-              buttonText: 'ok'.tr,
-              onPressed: () {
-                Get.back();
-              },
-            )
-
-          ]),
-        ),
-      ),
+        DialogButtons(primaryText: 'ok'.tr, onPrimary: () => Get.back()),
+      ]),
     );
   }
 }
+
+// SUMMARY
+// Dialog shown after an offline payment is submitted. Confirms the order number, lists the payment details the customer entered and tells them the order will be confirmed after verification.

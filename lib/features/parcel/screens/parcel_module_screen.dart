@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/address/domain/models/address_model.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
+import 'package:sixam_mart/features/parcel/widgets/parcel_hero_widget.dart';
 import 'package:sixam_mart/features/dashboard/widgets/sliver_gap.dart';
 import 'package:sixam_mart/features/parcel/screens/parcel_category_new_screen.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
@@ -14,13 +15,8 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class ParcelModuleScreen extends StatefulWidget {
-  /// Height of the search bar this screen pins itself, inside the scroll view.
-  ///
-  /// Unlike the store modules, parcel does not hand [searchHeaderKey] to a
-  /// [SearchAndQuickFilterWidget], so `MainScreen`'s shared pinned-search overlay
-  /// never activates here and has no height to measure. `MainScreen` reads this
-  /// constant instead, to keep the back-to-top button clear of the bar.
-  static const double pinnedHeaderHeight = 70.0;
+  // MainScreen reads this to keep the back-to-top button clear of the pinned bar.
+  static const double pinnedHeaderHeight = 74.0;
 
   final Key searchHeaderKey;
   final Key exploreRestaurantKey;
@@ -43,8 +39,8 @@ class _ParcelModuleScreenState extends State<ParcelModuleScreen> {
   Widget build(BuildContext context) {
     return MultiSliver(children: [
 
-      sliverGepY(value: Dimensions.paddingSizeDefault),
-      const SliverToBoxAdapter(child: _ParcelDeliverToHeader()),
+      const SliverToBoxAdapter(child: ParcelHeroWidget()),
+      sliverGepY(value: Dimensions.paddingSizeSmall),
 
       const SliverPersistentHeader(
         pinned: true,
@@ -60,34 +56,18 @@ class _ParcelModuleScreenState extends State<ParcelModuleScreen> {
   }
 }
 
-class _ParcelDeliverToHeader extends StatelessWidget {
-  const _ParcelDeliverToHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Text(
-        'deliver_to'.tr,
-        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-      ),
-    );
-  }
-}
-
 class _ParcelDeliverySearchBarDelegate extends SliverPersistentHeaderDelegate {
   const _ParcelDeliverySearchBarDelegate();
 
-  // top(10) + searchbar(50) + bottom(10) = 70
   static const double _height = ParcelModuleScreen.pinnedHeaderHeight;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Theme.of(context).cardColor,
+      color: ProfileTokens.of(context).page,
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeSmall + 2,
       ),
       child: const _ParcelDeliverySearchBar(),
     );
@@ -120,39 +100,40 @@ class _ParcelDeliverySearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
-    final Color backgroundColor = Theme.of(context).disabledColor.withValues(alpha: 0.15);
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color brand = Theme.of(context).primaryColor;
 
     return GestureDetector(
       onTap: _openParcelLocationFlow,
       child: Container(
-        height: 50,
+        height: 54,
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall,
-        ),
-        decoration: BoxDecoration(
-          color: backgroundColor,
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, 0),
+        decoration: tokens.cardDecoration().copyWith(
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge + Dimensions.radiusDefault),
-          border: Border.all(color: borderColor, width: 0.1),
+          boxShadow: [BoxShadow(color: brand.withValues(alpha: tokens.dark ? 0.0 : 0.10), blurRadius: 14, offset: const Offset(0, 4))],
         ),
         child: Row(children: [
+          Container(
+            height: 36, width: 36,
+            decoration: BoxDecoration(color: brand.withValues(alpha: 0.12), shape: BoxShape.circle),
+            child: Icon(Icons.location_on_rounded, size: 20, color: brand),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
           Expanded(
             child: Text(
               'search_delivery_address'.tr,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).disabledColor,
-              ),
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.textMuted),
               maxLines: 1, overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-          Icon(
-            CupertinoIcons.search,
-            size: 20,
-            color: Theme.of(context).textTheme.bodyLarge!.color,
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Container(
+            height: 36, width: 36,
+            decoration: BoxDecoration(color: brand, shape: BoxShape.circle),
+            child: const Icon(Icons.arrow_forward_rounded, size: 20, color: Colors.white),
           ),
         ]),
       ),
@@ -170,9 +151,9 @@ class _ParcelRecentAddressChips extends StatelessWidget {
       if(addresses.isEmpty) return const SizedBox.shrink();
 
       return Padding(
-        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
         child: SizedBox(
-          height: 36,
+          height: 38,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -206,24 +187,23 @@ class _ParcelAddressChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
     return InkWell(
       onTap: () {
         Get.find<ParcelController>().setPendingDestination(address);
         _openParcelLocationFlow();
       },
-      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-          border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.2)),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault - 2),
+        decoration: tokens.cardDecoration().copyWith(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(_icon, size: 14, color: Theme.of(context).disabledColor),
-          const SizedBox(width: 4),
+          Icon(_icon, size: 16, color: Theme.of(context).primaryColor),
+          const SizedBox(width: 6),
           Text(
             _shortLabel,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.text),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -233,3 +213,5 @@ class _ParcelAddressChip extends StatelessWidget {
   }
 }
 
+// SUMMARY
+// Parcel tab of the home screen: hero banner, a pinned "where to" pill that opens the send flow, recent-address chips and the parcel-type cards.

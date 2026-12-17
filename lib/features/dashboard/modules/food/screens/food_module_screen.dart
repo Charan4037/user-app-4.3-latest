@@ -210,9 +210,6 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
             SliverToBoxAdapter(
               child: TopPicksNearYouWidget(title: "top_picks_near_you".tr, isNearYou: true),
             ),
-            SliverToBoxAdapter(child: Container(
-              height: 5, width: double.infinity, color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
-            )),
             sliverGepY(value: Dimensions.paddingSizeDefault),
           ]);
         }),
@@ -249,11 +246,6 @@ class _FoodModuleScreenState extends State<FoodModuleScreen> {
       ),
       sliverGepY(value: Dimensions.paddingSizeDefault),
 
-      SliverToBoxAdapter(child: Container(
-        height: 5, width: double.infinity, color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
-      )),
-      sliverGepY(value: Dimensions.paddingSizeDefault),
-
       // Section: explore restaurants
       LazySliver(
         onReveal: () => Get.find<StoreController>().getStoreList(1, true),
@@ -270,3 +262,6 @@ Widget _conditionalSection({required bool visible, required List<Widget> slivers
       ? MultiSliver(children: slivers)
       : const SliverToBoxAdapter(child: SizedBox.shrink());
 }
+
+// SUMMARY
+// Food module home page. Stacks the category row, banners, store strips, dish sections and the Explore Restaurant list on the grey page background.

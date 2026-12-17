@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/features/wallet/controllers/wallet_controller.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
+import 'package:sixam_mart/common/widgets/history_list_card_widget.dart';
 import 'package:sixam_mart/common/widgets/no_data_screen.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import '../../../common/widgets/history_item_widget.dart';
 
 class WalletHistoryWidget extends StatelessWidget {
@@ -13,6 +14,8 @@ class WalletHistoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return GetBuilder<WalletController>(
       builder: (walletController) {
         List<PopupMenuEntry> entryList = [];
@@ -41,7 +44,7 @@ class WalletHistoryWidget extends StatelessWidget {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   'wallet_history'.tr,
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -66,17 +69,18 @@ class WalletHistoryWidget extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                    border: Border.all(color: Theme.of(context).disabledColor, width: 1),
+                    color: t.card,
+                    border: Border.all(color: t.cardBorder),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeExtraSmall, top: 2, bottom: 2),
+                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeSmall, top: 6, bottom: 6),
                     child: Row(children: [
                       Text(
                         'filter'.tr,
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text),
                       ),
 
-                      const Icon(Icons.arrow_drop_down, size: 18),
+                      Icon(Icons.arrow_drop_down, size: 20, color: t.textSecondary),
                     ]),
                   ),
                 ),
@@ -84,15 +88,12 @@ class WalletHistoryWidget extends StatelessWidget {
 
             ]),
           ),
-          walletController.transactionList != null ? walletController.transactionList!.isNotEmpty ? ListView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          walletController.transactionList != null ? walletController.transactionList!.isNotEmpty ? HistoryListCard(
             itemCount: walletController.transactionList!.length,
-            padding: EdgeInsets.only(top: ResponsiveHelper.isDesktop(context) ? 28 : 25),
-            itemBuilder: (context, index) {
-              return HistoryItemWidget(index: index, fromWallet: true, data: walletController.transactionList);
-            },
-          ) : NoDataScreen(text: 'no_data_found'.tr) : WalletShimmer(walletController: walletController),
+            itemBuilder: (context, index) => HistoryItemWidget(index: index, fromWallet: true, data: walletController.transactionList),
+          ) : NoDataScreen(text: 'no_data_found'.tr) : const HistoryShimmerCard(),
 
           walletController.isLoading ? const Center(child: Padding(
             padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -106,51 +107,6 @@ class WalletHistoryWidget extends StatelessWidget {
   }
 }
 
-
-class WalletShimmer extends StatelessWidget {
-  final WalletController walletController;
-  const WalletShimmer({super.key, required this.walletController});
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisSpacing: 50,
-        mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0.01,
-        childAspectRatio: ResponsiveHelper.isDesktop(context) ? 5 : 3.8,
-        crossAxisCount: ResponsiveHelper.isMobile(context) ? 1 : 1,
-      ),
-      physics:  const NeverScrollableScrollPhysics(),
-      shrinkWrap:  true,
-      itemCount: 10,
-      padding: EdgeInsets.only(top: ResponsiveHelper.isDesktop(context) ? 28 : 25),
-      itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          child: Shimmer(
-            duration: const Duration(seconds: 2),
-            enabled: walletController.transactionList == null,
-            child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(height: 10, width: 50, decoration: BoxDecoration(color: Theme.of(context).shadowColor, borderRadius: BorderRadius.circular(2))),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Container(height: 10, width: 70, decoration: BoxDecoration(color: Theme.of(context).shadowColor, borderRadius: BorderRadius.circular(2))),
-                  ]),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Container(height: 10, width: 50, decoration: BoxDecoration(color: Theme.of(context).shadowColor, borderRadius: BorderRadius.circular(2))),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Container(height: 10, width: 70, decoration: BoxDecoration(color: Theme.of(context).shadowColor, borderRadius: BorderRadius.circular(2))),
-                  ]),
-                ],
-              ),
-              Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge), child: Divider(color: Theme.of(context).disabledColor)),
-            ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
+// SUMMARY
+// Wallet history section of the wallet page: a heading with a filter menu, then the transactions in an outlined
+// card, with a placeholder while loading and a bottom loader while more pages arrive.

@@ -30,8 +30,7 @@ class TrendingDishesSectionWidget extends StatelessWidget {
       }
 
       return Container(
-        color: Theme.of(context).disabledColor.withAlpha(50),
-        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
+        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -75,8 +74,7 @@ class _TrendingDishesShimmer extends StatelessWidget {
     final Color shimmerColor = Theme.of(context).disabledColor.withAlpha(60);
 
     return Container(
-      color: Theme.of(context).disabledColor.withAlpha(50),
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -156,3 +154,6 @@ class _DishCardShimmer extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// "Trending Dishes" strip on the Food home. Lists trending dishes as dish cards, with a shimmer while loading.

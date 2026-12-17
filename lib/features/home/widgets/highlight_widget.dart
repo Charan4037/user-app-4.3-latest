@@ -384,7 +384,7 @@ class AdvertisementShimmer extends StatelessWidget {
     return Shimmer(
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.blue.withValues(alpha: 0.05),
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
         ),
         margin:  EdgeInsets.only(
           top: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge * 3.5 : 0 ,

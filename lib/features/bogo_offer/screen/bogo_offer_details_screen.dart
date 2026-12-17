@@ -126,7 +126,7 @@ class _BogoOfferDetailsScreenState extends State<BogoOfferDetailsScreen> {
                     Expanded(
                       child: Text(details!.offerLabel?.toUpperCase() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge, color: Colors.blueAccent)),
+                          fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor)),
                     ),
                     if(details.validUntil != null) ...[
                       const SizedBox(width: Dimensions.paddingSizeSmall),

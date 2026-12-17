@@ -10,6 +10,7 @@ import 'package:sixam_mart/features/language/widgets/language_bottom_sheet_widge
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
 import 'package:sixam_mart/features/profile/widgets/notification_status_change_bottom_sheet.dart';
 import 'package:sixam_mart/features/profile/widgets/profile_button_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -22,7 +23,8 @@ class SettingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
     return Scaffold(
-      appBar: CustomAppBar(title: 'settings'.tr),
+      backgroundColor: ProfileTokens.of(context).page,
+      appBar: CustomAppBar(title: 'settings'.tr, backgroundColor: ProfileTokens.of(context).card),
       endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
       key: UniqueKey(),
       body: SingleChildScrollView(

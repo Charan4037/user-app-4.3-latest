@@ -1,3 +1,5 @@
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
@@ -37,28 +39,28 @@ class _AiChatBotScreenState extends State<AiChatBotScreen> {
   Future<void> _confirmDelete(AiChatConversation conversation) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('delete_conversation'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        content: Text(
-          'delete_conversation_confirm'.tr,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(
-              'cancel'.tr,
-              style: robotoMedium.copyWith(color: Theme.of(context).hintColor),
-            ),
+      builder: (dialogContext) => DialogFrame(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DialogBadge(icon: Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.error),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+
+          Text('delete_conversation'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: ProfileTokens.of(context).text)),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          Text(
+            'delete_conversation_confirm'.tr, textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).textSecondary),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              'delete'.tr,
-              style: robotoMedium.copyWith(color: Colors.red),
-            ),
+          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+          DialogButtons(
+            secondaryText: 'cancel'.tr,
+            onSecondary: () => Navigator.of(dialogContext).pop(false),
+            primaryText: 'delete'.tr,
+            primaryColor: Theme.of(context).colorScheme.error,
+            onPrimary: () => Navigator.of(dialogContext).pop(true),
           ),
-        ],
+        ]),
       ),
     );
 

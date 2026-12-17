@@ -265,7 +265,7 @@ class _DetailsWebViewWidgetState extends State<DetailsWebViewWidget> {
                                 onTap: () => itemController.changeReadMore(),
                                 child: Text(
                                   itemController.isReadMore ? "read_less".tr : "read_more".tr,
-                                  style: robotoRegular.copyWith(color: Colors.blueAccent),
+                                  style: robotoRegular.copyWith(color: Theme.of(context).primaryColor),
                                 ),
                               ) : const SizedBox(),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/domain/models/necessary_document_model.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/widgets/document_image_preview_bottom_sheet.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/widgets/expired_document_badge.dart';
@@ -21,10 +22,7 @@ class DocumentCardWidget extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

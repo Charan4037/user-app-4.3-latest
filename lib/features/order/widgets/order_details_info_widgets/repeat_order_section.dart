@@ -34,8 +34,8 @@ class RepeatOrderDatesRow extends StatelessWidget {
           'custom' => InkWell(
             onTap: () => Get.bottomSheet(_CustomDatesSheet(dates: dates), backgroundColor: Colors.transparent, isScrollControlled: true),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: Text('see_order_date_and_time'.tr, style: robotoMedium.copyWith(color: Colors.blue.shade600))),
-              Icon(Icons.chevron_right_rounded, size: 20, color: Colors.blue.shade600),
+              Flexible(child: Text('see_order_date_and_time'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor))),
+              Icon(Icons.chevron_right_rounded, size: 20, color: Theme.of(context).primaryColor),
             ]),
           ),
           'monthly' => Text(monthlyScheduleText(dates), style: mutedStyle),
@@ -63,7 +63,7 @@ class RepeatOrdersSection extends StatelessWidget {
             _MultipleOrdersSheet(groups: groups, currentOrderId: currentOrderId, onOpenOrder: onOpenOrder),
             backgroundColor: Colors.transparent, isScrollControlled: true,
           ),
-          child: Text('view_all'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.blue.shade600)),
+          child: Text('view_all'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)),
         ),
       ]),
       _CurrentOrderCards(groups: groups, onOpenOrder: onOpenOrder),
@@ -87,7 +87,7 @@ class _CurrentOrderCards extends StatelessWidget {
         ),
       if(groups.next != null)
         _HighlightedOrderCard(
-          label: groups.next!.isOverdue ? 'overdue'.tr : 'next'.tr, order: groups.next!, color: Colors.blue.withValues(alpha: 0.08),
+          label: groups.next!.isOverdue ? 'overdue'.tr : 'next'.tr, order: groups.next!, color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
           onOpen: () => _openOrder(groups.next!, onOpenOrder, closesSheet: closesSheet),
         ),
     ]);
@@ -135,7 +135,7 @@ class _HighlightedOrderCard extends StatelessWidget {
             Container(
               height: 28, width: 28,
               decoration: BoxDecoration(color: Theme.of(context).cardColor, shape: BoxShape.circle),
-              child: Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.blue.shade600),
+              child: Icon(Icons.arrow_forward_rounded, size: 16, color: Theme.of(context).primaryColor),
             ),
           ]),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/loyalty/widgets/loyalty_bottom_sheet_widget.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
@@ -22,35 +23,39 @@ class LoyaltyCardWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
+              width: double.infinity,
               padding: EdgeInsets.all( ResponsiveHelper.isDesktop(context) ? 35 : Dimensions.paddingSizeExtraLarge),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+                color: ProfileTokens.of(context).headerColor,
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
 
-                Image.asset(Images.loyal , height: 60, width: 60),
+                Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: Image.asset(Images.loyal, height: 48, width: 48),
+                ),
                 const SizedBox(width: Dimensions.paddingSizeExtraLarge),
 
-                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
 
                   ResponsiveHelper.isDesktop(context) ? const SizedBox() : Text(
                     '${'convertible_points'.tr} !',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge!.color),
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white.withValues(alpha: 0.85)),
                   ),
 
                   Text(
                     profileController.userInfoModel!.loyaltyPoint == null ? '0' : profileController.userInfoModel!.loyaltyPoint.toString(),
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
+                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: Colors.white),
                   ),
 
                   ResponsiveHelper.isDesktop(context) ? Text(
                     '${'convertible_points'.tr} !',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge!.color),
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white.withValues(alpha: 0.85)),
                   ) : const SizedBox(),
 
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                ]),
+                ])),
               ]),
             ),
 
@@ -146,3 +151,6 @@ class LoyaltyStepper extends StatelessWidget {
   }
 }
 
+// SUMMARY
+// Loyalty points card showing the customer's convertible points on a green panel, plus the desktop-only
+// stepper and button explaining and starting the conversion to wallet money.

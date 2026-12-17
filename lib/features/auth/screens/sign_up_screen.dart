@@ -109,7 +109,7 @@ class SignUpScreenState extends State<SignUpScreen> {
                                   ),
                                   TextSpan(
                                     text: 'login'.tr,
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.blueAccent, decoration: TextDecoration.underline),
+                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor, decoration: TextDecoration.underline),
                                     recognizer: TapGestureRecognizer()..onTap = () {
                                       if(isDesktop){
                                         Get.back();
@@ -439,7 +439,7 @@ class _SignUpSliverHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
             TextSpan(
               text: 'login'.tr,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.blueAccent, decoration: TextDecoration.underline),
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor, decoration: TextDecoration.underline),
               recognizer: TapGestureRecognizer()..onTap = RouteHelper.openSignInFromSignUp,
             ),
             TextSpan(

@@ -333,7 +333,7 @@ class _PaymentMethodBottomSheetState extends State<PaymentMethodBottomSheet> {
           },
           radius: Dimensions.radiusSmall,
           padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-          child: Text(showChangeAmount ? 'see_less'.tr : 'see_more'.tr , style: robotoBold.copyWith(color: Colors.blue)),
+          child: Text(showChangeAmount ? 'see_less'.tr : 'see_more'.tr , style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
         ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
     ]);

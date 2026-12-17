@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/features/parcel/widgets/get_service_video_widget.dart';
@@ -21,7 +22,7 @@ class EasiestWayToGetServicesBottomSheet extends StatelessWidget {
       width: 550,
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: ProfileTokens.of(context).dialogSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       child: GetBuilder<ParcelController>(builder: (parcelController) {
@@ -114,66 +115,41 @@ class _NumberedServiceInfoListWidget extends StatelessWidget {
     if (titles.isEmpty) return const SizedBox();
 
     final bool isLtr = Get.find<LocalizationController>().isLtr;
+    final ProfileTokens tokens = ProfileTokens.of(context);
 
-    return ListView.builder(
+    return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: titles.length,
       padding: EdgeInsets.zero,
+      separatorBuilder: (_, _) => const SizedBox(height: Dimensions.paddingSizeSmall),
       itemBuilder: (context, index) {
-        final bool isLast = index == titles.length - 1;
         final String? subTitle = index < subTitles.length ? subTitles[index] : null;
-        return IntrinsicHeight(
+        return Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          decoration: tokens.cardDecoration().copyWith(color: tokens.fieldFill),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-            Column(children: [
-              Container(
-                height: 28, width: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyLarge!.color,
-                  ),
-                ),
-              ),
-
-              if(!isLast) Expanded(
-                child: Container(
-                  width: 1,
-                  height: 40,
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.4),
-                ),
-              ),
-            ]),
+            Container(
+              height: 36, width: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.brand),
+              child: Text('${index + 1}', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white)),
+            ),
             const SizedBox(width: Dimensions.paddingSizeDefault),
 
             Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : Dimensions.paddingSizeDefault),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    titles[index],
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                    textAlign: isLtr ? TextAlign.left : TextAlign.right,
-                  ),
-                  if(subTitle != null && subTitle.isNotEmpty) ...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Text(
-                      subTitle,
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).disabledColor,
-                      ),
-                    ),
-                  ],
-                ]),
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  titles[index],
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text),
+                  textAlign: isLtr ? TextAlign.left : TextAlign.right,
+                ),
+                if(subTitle != null && subTitle.isNotEmpty) ...[
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  Text(subTitle, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary)),
+                ],
+              ]),
             ),
           ]),
         );
@@ -181,3 +157,6 @@ class _NumberedServiceInfoListWidget extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Bottom sheet explaining how parcel delivery works. Shows the intro banner or video and the numbered steps as cards.

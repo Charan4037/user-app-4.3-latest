@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/add_favourite_view.dart';
+import 'package:sixam_mart/common/widgets/brand_add_button.dart';
 import 'package:sixam_mart/common/widgets/cart_count_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/store_verified_avatar.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
-import 'package:sixam_mart/common/widgets/offer_card_widget.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/image_cache_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
@@ -19,9 +20,8 @@ import 'package:sixam_mart/util/styles.dart';
 class DishCard extends StatelessWidget {
   final Item item;
   final double? width;
-  final bool isBorder;
   final int index;
-  const DishCard({super.key, required this.item, this.width, this.isBorder = false, required this.index});
+  const DishCard({super.key, required this.item, this.width, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -38,19 +38,25 @@ class DishCard extends StatelessWidget {
     final String title = item.name ?? '';
     final bool showHalal = (item.isStoreHalalActive ?? false) && (item.isHalalItem ?? false);
 
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
     return Container(
       width: width,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: isBorder ? Border.all(color: Theme.of(context).disabledColor.withAlpha(50)) : null,
-      ),
-      child: Row(children: [
+      clipBehavior: Clip.antiAlias,
+      decoration: tokens.cardDecoration(),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _TrendingDishPreview(imageUrl: item.imageFullUrl ?? '', showHalal: showHalal, item: item, index: index, discountLabel: discountLabel),
+
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 2),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault - 2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                title,
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(color: tokens.text, fontSize: Dimensions.fontSizeDefault, height: 1.15),
+              ),
+              const SizedBox(height: 6),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 StoreVerifiedAvatar(
                   imageUrl: item.storeImageFullUrl ?? item.storeLogoFullUrl,
@@ -62,113 +68,83 @@ class DishCard extends StatelessWidget {
                   child: Text(
                     storeName,
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoSemiBold.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeSmall),
+                    style: robotoRegular.copyWith(color: tokens.textSecondary, fontSize: Dimensions.fontSizeSmall),
                   ),
                 ),
               ]),
-              const SizedBox(height: 8),
+              const Spacer(),
               Text(
-                title,
-                maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, height: 1.15),
+                currentPrice,
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
               ),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall-2.5),
-              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: Dimensions.paddingSizeExtraSmall, alignment: WrapAlignment.start, children: [
+              if (previousPrice.isNotEmpty)
                 Text(
-                  currentPrice,
-                  style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                  ),
+                  previousPrice,
+                  style: robotoRegular.copyWith(color: tokens.textMuted, decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeSmall),
                 ),
-                if (previousPrice.isNotEmpty)
-                  Text(
-                    previousPrice,
-                    style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough, fontSize: Dimensions.fontSizeExtraSmall),
-                  ),
-              ]),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-              if (discountLabel != null) OfferCardWidget(label: discountLabel, isHighlight: true),
             ]),
           ),
         ),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        _TrendingDishPreview(imageUrl: item.imageFullUrl ?? '', showHalal: showHalal, item: item, index: index),
       ]),
     );
   }
 }
 
 class _TrendingDishPreview extends StatelessWidget {
-  static const double _previewWidth = 120;
+  static const double _previewWidth = 118;
 
   final String imageUrl;
   final bool showHalal;
   final Item item;
   final int index;
-  const _TrendingDishPreview({required this.imageUrl, required this.showHalal, required this.item, required this.index});
+  final String? discountLabel;
+  const _TrendingDishPreview({required this.imageUrl, required this.showHalal, required this.item, required this.index, required this.discountLabel});
 
   @override
   Widget build(BuildContext context) {
     final bool isAvailable = DateConverter.isAvailable(item.availableTimeStarts, item.availableTimeEnds);
 
-    return Container(
+    return SizedBox(
       width: _previewWidth,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
-        border: Border.all(color: const Color(0xFFE4E4E4)),
-      ),
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
-          // image
+          // Only the width axis is hinted so BoxFit.cover keeps the photo's aspect ratio.
           Positioned.fill(
-            // Only the width axis is hinted: `BoxFit.cover` needs the source aspect
-            // ratio preserved, and hinting both axes makes ResizeImage decode to
-            // exactly those numbers ([ResizeImagePolicy.exact]), stretching the dish
-            // photo into the tall preview box. The decoder derives the height from
-            // the source instead, and `cover` crops whatever overflows.
-            //
-            // `_previewWidth` is fixed and Positioned.fill is tight, so it is the
-            // exact painted width — the LayoutBuilder only existed to measure the
-            // height, which is no longer used.
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
-              child: CustomImage(image: imageUrl, fit: BoxFit.cover,
-                cacheWidth: ImageCacheHelper.pixels(context, _previewWidth),
+            child: CustomImage(image: imageUrl, fit: BoxFit.cover, cacheWidth: ImageCacheHelper.pixels(context, _previewWidth)),
+          ),
+
+          if (discountLabel != null) Positioned(
+            top: Dimensions.paddingSizeSmall, left: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 3),
+              decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: const BorderRadius.horizontal(right: Radius.circular(Dimensions.radiusDefault)),
               ),
+              child: Text(discountLabel!, textDirection: TextDirection.ltr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white)),
             ),
           ),
 
-          // is halal
           if (showHalal) Positioned(
-            top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall,
+            bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall,
             child: Container(
-              height: 18, width: 18,
+              height: 20, width: 20,
               decoration: BoxDecoration(color: Theme.of(context).primaryColor, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: SvgPicture.asset(Images.halalTag),
             ),
           ),
 
-          // add button
           Positioned(
             right: 8, bottom: 8,
             child: CartCountView(
               item: item, index: index,
-              child: Container(
-                width: 32, height: 32,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
-                  boxShadow: [BoxShadow(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2))],
-                ),
-                child: const Icon(Icons.add, size: 22),
-              ),
+              addBuilder: (context, isAdding) => BrandAddButton(isAdding: isAdding),
             ),
           ),
 
-          if(!isAvailable) const NotAvailableWidget(radius: Dimensions.radiusMedium),
+          if(!isAvailable) const NotAvailableWidget(radius: 0),
 
           AddFavouriteView(
             top: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,
@@ -179,3 +155,6 @@ class _TrendingDishPreview extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Dish card used in the Food home and cart. Shows the dish photo on the left with a discount badge, favourite and add button, and the dish name, store and price on the right.

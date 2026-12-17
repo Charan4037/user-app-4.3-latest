@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/features/order/screens/my_items_screen.dart';
@@ -11,6 +12,7 @@ import 'package:sixam_mart/features/profile/widgets/profile_header_card_widget.d
 import 'package:sixam_mart/features/profile/widgets/profile_logout_button_widget.dart';
 import 'package:sixam_mart/features/profile/widgets/profile_menu_section_widget.dart';
 import 'package:sixam_mart/features/profile/widgets/profile_stat_cards_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/rental_module/necessary_document/screens/necessary_document_screen.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
@@ -43,45 +45,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).disabledColor.withAlpha(20),
-      appBar: CustomAppBar(title: 'my_profile'.tr, backButton: widget.onBackPressed != null, onBackPressed: widget.onBackPressed),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Divider(height: 0.2),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
-                child: Column(
-                  children: [
-                    const ProfileHeaderCardWidget(),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    const ProfileStatCardsWidget(),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    GetBuilder<PrescriptionController>(builder: (prescriptionController) {
-                      return ProfileMenuSectionWidget(
-                        titleKey: 'general',
-                        items: _buildGeneralItems(prescriptionController.requestList?.totalSize ?? 0),
-                      );
-                    }),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'promotional_activity',
-                      items: _buildPromotionalItems(),
-                    ),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'earnings',
-                      items: _buildEarningsItems(context),
-                    ),
-                    ProfileMenuSectionWidget(
-                      titleKey: 'help_and_support',
-                      items: _buildHelpAndSupportItems(),
-                    ),
+    final bool isDesktop = ResponsiveHelper.isDesktop(context);
+    final ProfileTokens t = ProfileTokens.of(context);
 
-                    const ProfileLogoutButtonWidget(),
-                  ],
-                ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: t.page,
+        appBar: isDesktop ? CustomAppBar(title: 'my_profile'.tr, backButton: widget.onBackPressed != null, onBackPressed: widget.onBackPressed) : null,
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              // The floating tab bar only exists when this page is a dashboard tab.
+              padding: EdgeInsets.only(bottom: widget.onBackPressed != null ? Dimensions.paddingSizeExtraOverLarge * 3 : MediaQuery.paddingOf(context).bottom + Dimensions.paddingSizeLarge),
+              child: Column(
+                children: [
+                  ProfileHeaderCardWidget(showTopBar: !isDesktop, onBackPressed: widget.onBackPressed),
+                  const ProfileStatCardsWidget(),
+                  GetBuilder<PrescriptionController>(builder: (prescriptionController) {
+                    return ProfileMenuSectionWidget(
+                      titleKey: 'general',
+                      items: _buildGeneralItems(prescriptionController.requestList?.totalSize ?? 0),
+                    );
+                  }),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'promotional_activity',
+                    items: _buildPromotionalItems(),
+                  ),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'earnings',
+                    items: _buildEarningsItems(context),
+                  ),
+                  ProfileMenuSectionWidget(
+                    titleKey: 'help_and_support',
+                    items: _buildHelpAndSupportItems(),
+                  ),
+
+                  const ProfileLogoutButtonWidget(),
+                ],
               ),
+            ),
+            // Keeps the status bar in the brand colour when the page scrolls under it.
+            Positioned(
+              top: 0, left: 0, right: 0,
+              height: MediaQuery.paddingOf(context).top,
+              child: ColoredBox(color: t.headerColor),
             ),
           ],
         ),
@@ -112,7 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if(AuthHelper.isLoggedIn() && ModuleHelper.isActiveTaxiModule())
         ProfileMenuItem(
           titleKey: 'my_necessary_document',
-          iconAsset: Images.tracking,
+          icon: Icons.description_outlined,
           onTap: () => Get.to(() => const NecessaryDocumentScreen()),
         ),
       if(AuthHelper.isLoggedIn() && Get.find<SplashController>().configModel?.monthlyOrderRemainder == 1)
@@ -136,19 +148,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         ProfileMenuItem(
           titleKey: 'requested_service',
-          iconAsset: Images.serviceQuickEmergencyIcon,
+          icon: Icons.home_repair_service_outlined,
           route: RouteHelper.getRequestedServiceRoute(),
         ),
       if(!AuthHelper.isLoggedIn() && ModuleHelper.isActiveServiceModule())
         ProfileMenuItem(
           titleKey: 'track_booking',
-          iconAsset: Images.tracking,
+          icon: Icons.local_shipping_outlined,
           route: RouteHelper.getBookingTrackRoute(),
         ),
       if(!AuthHelper.isLoggedIn() && !ModuleHelper.isActiveServiceModule())
         ProfileMenuItem(
           titleKey: 'track_order',
-          iconAsset: Images.tracking,
+          icon: Icons.local_shipping_outlined,
           onTap: () => Get.to(() => const MyOrderScreen()),
         ),
       ProfileMenuItem(
@@ -172,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (config.loyaltyPointStatus == 1) {
       items.add(ProfileMenuItem(
         titleKey: 'loyalty_points',
-        iconAsset: Images.taxiStarIcon,
+        icon: Icons.stars_rounded,
         route: RouteHelper.getLoyaltyRoute(),
       ));
     }
@@ -180,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (config.customerWalletStatus == 1) {
       items.add(ProfileMenuItem(
         titleKey: 'my_wallet',
-        iconAsset: Images.walletIcon,
+        icon: Icons.account_balance_wallet_outlined,
         route: RouteHelper.getWalletRoute(),
       ));
     }
@@ -249,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       const ProfileMenuItem(
         titleKey: 'privacy_policy',
-        iconAsset: Images.termsIcon,
+        icon: Icons.shield_outlined,
         route: RouteHelper.privacyPolicy,
       ),
     ];
@@ -257,7 +269,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (isRideShare) {
       items.add(const ProfileMenuItem(
         titleKey: 'safety_policy',
-        iconAsset: Images.termsIcon,
+        icon: Icons.health_and_safety_outlined,
         route: RouteHelper.safety,
       ));
     }
@@ -265,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (config.refundPolicyStatus == 1) {
       items.add(const ProfileMenuItem(
         titleKey: 'refund_policy',
-        iconAsset: Images.termsIcon,
+        iconAsset: Images.refundIcon,
         route: RouteHelper.refundPolicy,
       ));
     }
@@ -273,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (config.cancellationPolicyStatus == 1) {
       items.add(const ProfileMenuItem(
         titleKey: 'cancellation_policy',
-        iconAsset: Images.termsIcon,
+        iconAsset: Images.cancelationIcon,
         route: RouteHelper.cancellationPolicy,
       ));
     }
@@ -281,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (config.shippingPolicyStatus == 1) {
       items.add(const ProfileMenuItem(
         titleKey: 'shipping_policy',
-        iconAsset: Images.termsIcon,
+        iconAsset: Images.shippingIcon,
         route: RouteHelper.shippingPolicy,
       ));
     }

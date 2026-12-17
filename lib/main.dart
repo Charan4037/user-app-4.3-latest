@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, kReleaseMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -189,7 +190,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             defaultTransition: GetPlatform.isWeb ? Transition.fadeIn : Transition.topLevel,
             transitionDuration: const Duration(milliseconds: 300),
             builder: (BuildContext context, widget) {
-              return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)), child: Material(
+              return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)), child: AnnotatedRegion<SystemUiOverlayStyle>(
+                // Default for pages without an app bar; pages that set their own style override it.
+                value: SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: themeController.darkTheme ? Brightness.light : Brightness.dark,
+                ),
+                child: Material(
                 child: SafeArea(
                   top: false, bottom: GetPlatform.isAndroid,
                   child: Stack(children: [
@@ -209,7 +216,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     const HomeStatusBarTintOverlay(),
                   ]),
                 ),
-              ));
+              )));
             },
           );
         });

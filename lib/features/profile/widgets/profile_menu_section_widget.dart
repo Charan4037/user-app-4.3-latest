@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/profile/domain/constant.dart';
+import 'package:sixam_mart/common/widgets/profile_icon_tile_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -18,50 +20,53 @@ class ProfileMenuSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeSmall,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+    final ProfileTokens t = ProfileTokens.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeExtraLarge,
+        Dimensions.paddingSizeDefault,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeSmall,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
             child: Text(
-              titleKey.tr,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeLarge,
-                color: Theme.of(context).disabledColor,
+              titleKey.tr.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                letterSpacing: 0.4,
+                color: t.textSecondary,
               ),
             ),
           ),
-          ...List.generate(items.length, (index) {
-            final isLast = index == items.length - 1;
-            return Column(
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Material(
+            color: t.card,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+              side: BorderSide(color: t.cardBorder),
+            ),
+            child: Column(
               children: [
-                _ProfileMenuTile(item: items[index]),
-                if (!isLast)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                    child: Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: Theme.of(context).disabledColor.withValues(alpha: 0.15),
+                for (int index = 0; index < items.length; index++) ...[
+                  _ProfileMenuTile(item: items[index]),
+                  if (index != items.length - 1)
+                    // Starts after the icon tile so the line only runs under the text.
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 66),
+                      child: Container(height: 1, color: t.divider),
                     ),
-                  ),
+                ],
               ],
-            );
-          }),
+            ),
+          ),
         ],
       ),
     );
@@ -74,7 +79,7 @@ class _ProfileMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor = item.color ?? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+    final ProfileTokens t = ProfileTokens.of(context);
 
     return InkWell(
       onTap: () {
@@ -84,33 +89,38 @@ class _ProfileMenuTile extends StatelessWidget {
           Get.toNamed(item.route!);
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeDefault,
-        ),
-        child: Row(
-          children: [
-            Image.asset(
-              item.iconAsset,
-              width: 16,
-              height: 16,
-              fit: BoxFit.contain,
-              color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.6),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(
-              child: Text(
-                item.titleKey.tr,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: textColor,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault,
+            vertical: Dimensions.paddingSizeSmall,
+          ),
+          child: Row(
+            children: [
+              ProfileIconTile(asset: item.iconAsset, icon: item.icon, color: item.color),
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+              Expanded(
+                child: Text(
+                  item.titleKey.tr,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoSemiBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: item.color ?? t.text,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Icon(Icons.chevron_right, size: 20, color: t.chevron),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+// SUMMARY
+// Titled card of profile menu rows. A small capital heading sits above an outlined card whose
+// rows each show an icon tile, the entry name and a chevron, and open that entry's route or action.

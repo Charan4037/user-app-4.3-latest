@@ -38,18 +38,18 @@ class DocumentUploadField extends StatelessWidget {
         },
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         child: DottedBorder(
-          options: const RoundedRectDottedBorderOptions(
-            color: Colors.blue,
+          options: RoundedRectDottedBorderOptions(
+            color: Theme.of(context).primaryColor,
             strokeWidth: 1,
             strokeCap: StrokeCap.round,
-            dashPattern: [7, 6],
-            padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraOverLarge),
-            radius: Radius.circular(Dimensions.radiusDefault),
+            dashPattern: const [7, 6],
+            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraOverLarge),
+            radius: const Radius.circular(Dimensions.radiusLarge),
           ),
           child: SizedBox(
             width: double.infinity,
             child: Column(children: [
-              const Icon(CupertinoIcons.cloud_upload, size: 40, color: Colors.blue),
+              Icon(CupertinoIcons.cloud_upload, size: 40, color: Theme.of(context).primaryColor),
               const SizedBox(height: Dimensions.paddingSizeDefault),
 
               RichText(text: TextSpan(children: [

@@ -360,8 +360,7 @@ class _OfferScreenState extends State<OfferScreen> {
 
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final double cardWidth = math.max(100, viewportWidth * 0.35);
-    final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final double cardHeight = cardWidth + Dimensions.paddingSizeDefault + 130 * textScale;
+    final double cardHeight = FoodItemCard.heightFor(cardWidth);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       if (items.isNotEmpty) ...<Widget>[
@@ -1100,7 +1099,7 @@ class _OfferExclusiveDealsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final double cardWidth = MediaQuery.sizeOf(context).width * 0.80;
     final double imageHeight = cardWidth * 0.45;
-    final double sectionHeight = imageHeight + 107;
+    final double sectionHeight = imageHeight + 131;
 
     return Container(
       color: Theme.of(context).cardColor,
@@ -1274,3 +1273,6 @@ Color _shimmerColor(BuildContext context) {
   final bool isDark = Theme.of(context).brightness == Brightness.dark;
   return isDark ? Colors.white.withValues(alpha: 0.18) : const Color(0xFFE9E9E9);
 }
+
+// SUMMARY
+// Offers tab. Lists exclusive deals and coupons, with deal cards sized so they do not overflow on narrow phones.

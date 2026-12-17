@@ -1,3 +1,4 @@
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -288,7 +289,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                         const SizedBox(height: Dimensions.paddingSizeSmall),
                                         Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                          child: Text('click_to_upload'.tr, style: robotoRegular.copyWith(color: Colors.blueAccent), textAlign: TextAlign.center),
+                                          child: Text('click_to_upload'.tr, style: robotoRegular.copyWith(color: Theme.of(context).primaryColor), textAlign: TextAlign.center),
                                         ),
                                       ]),
                                     ),
@@ -344,7 +345,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                                         Image.asset(Images.uploadIcon, width: 60),
                                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                                        Text('click_to_upload'.tr, style: robotoRegular.copyWith(color: Colors.blueAccent), textAlign: TextAlign.center),
+                                        Text('click_to_upload'.tr, style: robotoRegular.copyWith(color: Theme.of(context).primaryColor), textAlign: TextAlign.center),
                                       ]),
                                     ),
                                   )),
@@ -509,7 +510,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                         const SizedBox(width: Dimensions.paddingSizeSmall),
                                         CustomAssetImageWidget(Images.featherUploadCloudIcon, height: 40, width: 40, color: Get.isDarkMode ? Colors.grey : null),
                                         const SizedBox(width: Dimensions.paddingSizeSmall),
-                                        Text('select_a_file'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.blue)),
+                                        Text('select_a_file'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)),
                                         Text('JPG, JPEG, PNG Less Than 10MB', style: robotoRegular.copyWith(color: Theme.of(context).disabledColor)),
                                       ]),
                                     ),
@@ -532,7 +533,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                               ]);
                                             } else if (fileName.endsWith('.doc') || fileName.endsWith('.docx')) {
                                               return Row(children: [
-                                                const Icon(Icons.description, size: 40, color: Colors.blue),
+                                                Icon(Icons.description, size: 40, color: Theme.of(context).primaryColor),
                                                 const SizedBox(width: Dimensions.paddingSizeSmall),
                                                 Expanded(child: Text(fileName, overflow: TextOverflow.ellipsis)),
                                                 const SizedBox(width: Dimensions.paddingSizeExtraOverLarge),
@@ -1229,7 +1230,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                         children: [
                                           TextSpan(
                                             text: 'click_to_upload'.tr,
-                                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.blue),
+                                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
                                           ),
                                         ],
                                       ),
@@ -1290,7 +1291,7 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                                       // Show Word document preview
                                                       return Row(
                                                         children: [
-                                                          const Icon(Icons.description, size: 40, color: Colors.blue),
+                                                          Icon(Icons.description, size: 40, color: Theme.of(context).primaryColor),
                                                           const SizedBox(width: Dimensions.paddingSizeSmall),
                                                           Expanded(
                                                             child: Text(
@@ -1808,13 +1809,9 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-      ),
+      decoration: ProfileTokens.of(context).cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+        Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text)),
         SizedBox(height: gap ?? Dimensions.paddingSizeSmall),
 
         child,

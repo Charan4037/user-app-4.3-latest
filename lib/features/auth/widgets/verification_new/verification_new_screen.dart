@@ -156,14 +156,18 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                     borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusExtraLarge)),
                   ),
                   child: Column(children: [
-                    MaterialPinField(
+                    LayoutBuilder(builder: (context, constraints) {
+                      const double spacing = 8;
+                      final double cellWidth = ((constraints.maxWidth - spacing * 5) / 6).clamp(34.0, 52.0);
+                      return MaterialPinField(
                       length: 6,
                       pinController: _pinController,
                       autoFocus: true,
                       keyboardType: TextInputType.number,
                       theme: MaterialPinTheme(
                         shape: MaterialPinShape.outlined,
-                        cellSize: Size(context.width > 390 ? 52 : 44, 52),
+                        cellSize: Size(cellWidth, 52),
+                        spacing: spacing,
                         borderWidth: borderWidth,
                         focusedBorderWidth: borderWidth,
                         errorBorderWidth: borderWidth,
@@ -180,7 +184,8 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                         animationDuration: const Duration(milliseconds: 300),
                       ),
                       onChanged: verificationController.updateVerificationCode,
-                    ),
+                    );
+                    }),
                     hasError ? Text(
                       hasError ? errorMessage : "",
                       style: TextStyle(color: Colors.red, fontSize: Dimensions.fontSizeSmall, fontWeight: FontWeight.w400),
@@ -283,7 +288,7 @@ class VerificationNewScreenState extends State<VerificationNewScreen> {
                         } : null,
                         child: Padding(
                           padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeExtraSmall),
-                          child: Text('${'resent_it'.tr}${_seconds > 0 ? ' (${_seconds}s)' : ''}', style: const TextStyle(color: Colors.blueAccent)),
+                          child: Text('${'resent_it'.tr}${_seconds > 0 ? ' (${_seconds}s)' : ''}', style: TextStyle(color: Theme.of(context).primaryColor)),
                         ),
                       ),
                     ]) : InkWell(

@@ -294,10 +294,10 @@ class BottomSection extends StatelessWidget {
                   ?saverLimitMessage,
                 ].join('\n\n'),
                 preferredDirection: AxisDirection.right,
-                child: const Icon(Icons.info, color: Colors.blue, size: 14),
+                child: Icon(Icons.info, color: Theme.of(context).primaryColor, size: 14),
               ) : saverLimitMessage != null ? CustomToolTip(
                 message: saverLimitMessage,
-                child: const Icon(Icons.info, color: Colors.blue, size: 14),
+                child: Icon(Icons.info, color: Theme.of(context).primaryColor, size: 14),
               ) : const SizedBox(),
 
 

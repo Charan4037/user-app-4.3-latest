@@ -1,12 +1,12 @@
 import 'dart:collection';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_map_custom_windows/google_map_custom_windows.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
@@ -588,6 +588,7 @@ class _ParcelRequestScreenState extends State<ParcelRequestScreen> {
     final bool guestCheckoutPermission = isGuestLoggedIn && Get.find<SplashController>().configModel!.guestCheckoutStatus!;
 
     return Scaffold(
+      backgroundColor: ProfileTokens.of(context).page,
       body: GetBuilder<CheckoutController>(builder: (checkoutController) {
         return SafeArea(
           child: (guestCheckoutPermission || _isLoggedIn) ? GetBuilder<ParcelController>(builder: (parcelController) {
@@ -794,9 +795,9 @@ class _SheetContent extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -2))],
+        color: ProfileTokens.of(context).page,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge + 4)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, -3))],
       ),
       child: SingleChildScrollView(
         controller: scrollController,
@@ -809,9 +810,9 @@ class _SheetContent extends StatelessWidget {
           key: peekKey,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(child: _DragHandle()),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text('parcel_summary'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
             const SizedBox(height: Dimensions.paddingSizeSmall),
+            _SheetTitle(title: 'parcel_summary'.tr),
+            const SizedBox(height: Dimensions.paddingSizeSmall + 2),
             _SummaryStatsRow(
               parcelCategoryName: parcelCategory.name ?? '',
               distance: parcelController.distance,
@@ -821,7 +822,7 @@ class _SheetContent extends StatelessWidget {
               dimensionLabel: parcelController.selectedDimension?.name,
             ),
             const ParcelQuoteErrorWidget(),
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+            const SizedBox(height: Dimensions.paddingSizeSmall + 2),
             _AddressBlock(
               pickup: pickup, destination: destination, onEditSender: onEditSender, onEditReceiver: onEditReceiver,
             ),
@@ -829,13 +830,12 @@ class _SheetContent extends StatelessWidget {
         ),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         _DeliveryInstructionExpand(parcelController: parcelController),
-        Divider(color: Theme.of(context).disabledColor.withValues(alpha: 0.5), height: Dimensions.paddingSizeExtraOverLarge),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
 
         _PaymentMethodSection(parcelController: parcelController, onEdit: onEditPayment),
-        Divider(color: Theme.of(context).disabledColor.withValues(alpha: 0.5), height: Dimensions.paddingSizeExtraOverLarge),
+        const SizedBox(height: Dimensions.paddingSizeSmall + 2),
 
-        Text('billing'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _BillingCard(children: [
         _BillingRow(
           label: 'delivery_fee'.tr,
           valueWidget: Text(
@@ -882,7 +882,8 @@ class _SheetContent extends StatelessWidget {
               style: robotoRegular, textDirection: TextDirection.ltr,
             ),
           ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall + 2),
         if (isGuestLoggedIn) ...[
           GuestCreateAccount(
             guestPasswordController: guestPasswordController, guestConfirmPasswordController: guestConfirmPasswordController,
@@ -908,18 +909,21 @@ class _AddressBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: ProfileTokens.of(context).cardDecoration(),
+      child: Stack(children: [
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _PartyRow(
-          icon: CupertinoIcons.placemark,
+          icon: Icons.my_location_rounded,
           name: pickup.contactPersonName ?? '',
           phone: pickup.contactPersonNumber ?? '',
           address: pickup.address ?? '',
           onEdit: onEditSender,
         ),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
         _PartyRow(
-          icon: CupertinoIcons.location,
+          icon: Icons.location_on_rounded,
           name: destination.contactPersonName ?? '',
           phone: destination.contactPersonNumber ?? '',
           address: destination.address ?? '',
@@ -927,15 +931,16 @@ class _AddressBlock extends StatelessWidget {
         ),
       ]),
       PositionedDirectional(
-        start: 12, top: 27, bottom: Dimensions.paddingSizeExtraOverLarge,
+        start: 15, top: 34, bottom: 34,
         child: SizedBox(
           width: 2,
           child: CustomPaint(
-            painter: _DottedLinePainter(color: Theme.of(context).disabledColor.withValues(alpha: 0.6)),
+            painter: _DottedLinePainter(color: Theme.of(context).primaryColor.withValues(alpha: 0.45)),
           ),
         ),
       ),
-    ]);
+    ]),
+    );
   }
 }
 
@@ -971,54 +976,47 @@ class _DeliveryInstructionExpandState extends State<_DeliveryInstructionExpand> 
       display = '';
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      InkWell(
-        onTap: () => setState(() => _expanded = !_expanded),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(
-              'delivery_instruction'.tr,
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Colors.blueAccent,
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color brand = Theme.of(context).primaryColor;
+
+    return Container(
+      decoration: tokens.cardDecoration(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          child: Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: Row(children: [
+              Icon(Icons.sticky_note_2_outlined, size: 20, color: brand),
+              const SizedBox(width: Dimensions.paddingSizeSmall + 2),
+              Expanded(child: Text('delivery_instruction'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text))),
+              AnimatedRotation(
+                turns: _expanded ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: tokens.textSecondary),
               ),
-            ),
-            const SizedBox(width: 2),
-            AnimatedRotation(
-              turns: _expanded ? 0.5 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: const Icon(Icons.keyboard_arrow_down, size: 18),
-            ),
-          ]),
+            ]),
+          ),
         ),
-      ),
-      AnimatedSize(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        child: !_expanded
-            ? const SizedBox.shrink()
-            : Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                ),
-                child: Text(
-                  display.isEmpty ? 'no_instruction_selected'.tr : display,
-                  style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: display.isEmpty
-                        ? Theme.of(context).hintColor
-                        : Theme.of(context).textTheme.bodyLarge?.color,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          child: !_expanded
+              ? const SizedBox(width: double.infinity)
+              : Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall + 2),
+                  decoration: BoxDecoration(color: tokens.fieldFill, borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                  child: Text(
+                    display.isEmpty ? 'no_instruction_selected'.tr : display,
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: display.isEmpty ? tokens.textMuted : tokens.text),
                   ),
                 ),
-              ),
-      ),
-    ]);
+        ),
+      ]),
+    );
   }
 }
 
@@ -1063,14 +1061,13 @@ class _SummaryStatsRow extends StatelessWidget {
       if ((dimensionLabel ?? '').isNotEmpty) dimensionLabel!,
     ].join(', ');
 
+    final Color start = ProfileTokens.of(context).headerColor;
+
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeDefault,
-      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).disabledColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [start, Color.lerp(start, Colors.black, 0.3)!]),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
       ),
       child: Row(children: [
         Expanded(child: _StatItem(
@@ -1092,7 +1089,7 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(height: 36, width: 1, color: Theme.of(context).disabledColor.withValues(alpha: 0.3));
+      Container(height: 36, width: 1, color: Colors.white.withValues(alpha: 0.3));
 }
 
 class _StatItem extends StatelessWidget {
@@ -1107,12 +1104,12 @@ class _StatItem extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Text(
         value, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
-        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white),
       ),
       const SizedBox(height: 2),
       Text(
         label, maxLines: labelMaxLines, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white.withValues(alpha: 0.8)),
       ),
     ]);
   }
@@ -1129,32 +1126,23 @@ class _PartyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color brand = Theme.of(context).primaryColor;
+
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).disabledColor.withValues(alpha: 0.15),
-          shape: BoxShape.circle,
-        ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-        child: Icon(icon, size: 18, color: Theme.of(context).disabledColor),
+        height: 32, width: 32,
+        decoration: BoxDecoration(color: brand, shape: BoxShape.circle),
+        child: Icon(icon, size: 17, color: Colors.white),
       ),
-      const SizedBox(width: Dimensions.paddingSizeSmall),
+      const SizedBox(width: Dimensions.paddingSizeSmall + 2),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text.rich(
             TextSpan(children: [
-              TextSpan(
-                text: name,
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-              ),
+              TextSpan(text: name, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text)),
               if (phone.isNotEmpty)
-                TextSpan(
-                  text: ' ($phone)',
-                  style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).disabledColor,
-                  ),
-                ),
+                TextSpan(text: ' ($phone)', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary)),
             ]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1162,11 +1150,7 @@ class _PartyRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             address, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).disabledColor,
-              height: 1.4,
-            ),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary, height: 1.4),
           ),
         ]),
       ),
@@ -1174,9 +1158,10 @@ class _PartyRow extends StatelessWidget {
       InkWell(
         onTap: onEdit,
         borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-        child: const Padding(
-          padding: EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-          child: Icon(Icons.edit_outlined, size: 18, color: Colors.blueAccent),
+        child: Container(
+          height: 32, width: 32,
+          decoration: BoxDecoration(color: brand.withValues(alpha: 0.10), shape: BoxShape.circle),
+          child: Icon(Icons.edit_outlined, size: 16, color: brand),
         ),
       ),
     ]);
@@ -1213,14 +1198,66 @@ class _PaymentMethodSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-      Text(
-        '${'payment_will_pay_by'.tr} ${parcelController.payerTypes[parcelController.payerIndex].tr}',
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: tokens.cardDecoration(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.account_balance_wallet_outlined, size: 20, color: Theme.of(context).primaryColor),
+          const SizedBox(width: Dimensions.paddingSizeSmall + 2),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text)),
+              Text(
+                '${'payment_will_pay_by'.tr} ${parcelController.payerTypes[parcelController.payerIndex].tr}',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary),
+              ),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall + 2),
+        ParcelPaymentMethodPicker(controller: parcelController, onTap: onEdit),
+      ]),
+    );
+  }
+}
+
+class _BillingCard extends StatelessWidget {
+  final List<Widget> children;
+  const _BillingCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: tokens.cardDecoration(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _SheetTitle(title: 'billing'.tr),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        ...children,
+      ]),
+    );
+  }
+}
+
+class _SheetTitle extends StatelessWidget {
+  final String title;
+  const _SheetTitle({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Container(
+        width: 4, height: 18,
+        margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(2)),
       ),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ParcelPaymentMethodPicker(controller: parcelController, onTap: onEdit),
+      Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text))),
     ]);
   }
 }
@@ -1242,7 +1279,7 @@ class _BillingRow extends StatelessWidget {
             Flexible(
               child: Text(
                 label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(),
+                style: robotoRegular.copyWith(color: ProfileTokens.of(context).textSecondary),
               ),
             ),
             if (tooltipMessage != null) ...[
@@ -1278,10 +1315,11 @@ class _TotalAndSendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        border: Border(top: BorderSide(color: Theme.of(context).disabledColor.withValues(alpha: 0.2))),
+        color: ProfileTokens.of(context).card,
+        border: Border(top: BorderSide(color: ProfileTokens.of(context).cardBorder)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, -3))],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall + 2),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Expanded(child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1297,7 +1335,7 @@ class _TotalAndSendRow extends StatelessWidget {
           ])),
           PriceConverter.convertAnimationPrice(
             total,
-            textStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
+            textStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).primaryColor),
           ),
         ]),
         const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -1325,7 +1363,7 @@ class _ParcelMarkerLabel extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          color: Colors.black,
+          color: Theme.of(context).primaryColor,
         ),
         alignment: Alignment.center,
         child: Text(
@@ -1337,7 +1375,7 @@ class _ParcelMarkerLabel extends StatelessWidget {
         bottom: -6, left: 32,
         child: Transform.rotate(
           angle: math.pi / 4,
-          child: Container(color: Colors.black, width: 12, height: 12),
+          child: Container(color: Theme.of(context).primaryColor, width: 12, height: 12),
         ),
       ),
     ]);

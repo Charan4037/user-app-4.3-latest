@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
@@ -42,8 +43,8 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
         return Container(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.vertical(top: const Radius.circular(Dimensions.radiusLarge), bottom: Radius.circular(ResponsiveHelper.isDesktop(context) ? Dimensions.radiusLarge : 0)),
+            color: ProfileTokens.of(context).dialogSurface,
+            borderRadius: BorderRadius.vertical(top: const Radius.circular(Dimensions.radiusExtraLarge + 4), bottom: Radius.circular(ResponsiveHelper.isDesktop(context) ? Dimensions.radiusLarge : 0)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
 
@@ -68,7 +69,7 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
             ),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-            Text('choose_payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+            Text('choose_payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text)),
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
             Flexible(
@@ -77,11 +78,23 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
                 child: Column(
                   children: [
 
-                    Text('total_bill'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.grey.shade700)),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    Text(PriceConverter.convertPrice(widget.totalPrice), style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtremeLarge)),
-                    const SizedBox(height: Dimensions.paddingSizeLarge),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault + 2),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+                          ProfileTokens.of(context).headerColor,
+                          Color.lerp(ProfileTokens.of(context).headerColor, Colors.black, 0.3)!,
+                        ]),
+                        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                      ),
+                      child: Column(children: [
+                        Text('total_bill'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white.withValues(alpha: 0.85))),
+                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                        Text(PriceConverter.convertPrice(widget.totalPrice), style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtremeLarge, color: Colors.white)),
+                      ]),
+                    ),
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
 
                     walletView(parcelController),
 
@@ -95,16 +108,13 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
                     ) : const SizedBox(),
 
                     widget.isDigitalPaymentActive && Get.find<SplashController>().configModel!.activePaymentMethodList!.isNotEmpty ? Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                        border: Border.all(color: Theme.of(context).disabledColor, width: 0.2),
-                      ),
+                      decoration: ProfileTokens.of(context).cardDecoration().copyWith(color: ProfileTokens.of(context).fieldFill),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: Text('pay_via_online'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color)),
+                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                            child: Text('pay_via_online'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text)),
                           ),
 
                           ListView.builder(
@@ -170,37 +180,42 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
   }
 
   Widget paymentButtonView({required String title, String? image, required bool isSelected, required Function? onTap, bool isDigitalPayment = false, required EdgeInsetsGeometry padding}) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
+    final Color brand = Theme.of(context).primaryColor;
+
     return Padding(
       padding: padding,
       child: InkWell(
         onTap: onTap as void Function()?,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2),
         child: Container(
-          decoration: image != null ? null : BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            border: Border.all(color: isSelected && isDigitalPayment ? Theme.of(context).primaryColor.withValues(alpha: 0.2) : Theme.of(context).disabledColor.withValues(alpha: 0.2)),
+          decoration: BoxDecoration(
+            color: isSelected ? brand.withValues(alpha: tokens.dark ? 0.18 : 0.07) : tokens.fieldFill,
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2),
+            border: Border.all(color: isSelected ? brand : tokens.cardBorder, width: isSelected ? 1.5 : 1),
           ),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          margin: image != null ? const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall) : null,
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           child: Row(children: [
 
             image != null ? CustomImage(
-              height: 15, fit: BoxFit.contain,
+              height: 18, fit: BoxFit.contain,
               image: image,
               cacheWidth: ImageCacheHelper.pixels(context, 50),
             ) : const SizedBox(),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
+            SizedBox(width: image != null ? Dimensions.paddingSizeSmall : 0),
 
             Expanded(
               child: Text(
                 title,
-                style: isDigitalPayment ? robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge!.color) :
-                robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color),
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text),
               ),
             ),
 
             Icon(
-              isSelected ? Icons.check_circle : Icons.circle_outlined,
-              size: 24,
-              color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.5),
+              isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+              size: 22,
+              color: isSelected ? brand : tokens.chevron,
             ),
 
           ]),
@@ -225,20 +240,17 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
         && Get.find<ProfileController>().userInfoModel!.walletBalance! > 0 ? Column(children: [
       Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).disabledColor, width: 0.3),
-        ),
+        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+        decoration: ProfileTokens.of(context).cardDecoration().copyWith(color: ProfileTokens.of(context).fieldFill),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-            Text(isWalletSelected ? 'wallet_remaining_balance'.tr : 'wallet_balance'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.grey.shade700)),
+            Text(isWalletSelected ? 'wallet_remaining_balance'.tr : 'wallet_balance'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).textSecondary)),
 
             Row(children: [
               Text(
                 PriceConverter.convertPrice(isWalletSelected ? balance : walletBalance),
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
+                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: ProfileTokens.of(context).text),
               ),
 
               Text(
@@ -258,9 +270,9 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
             },
             radius: 5,
             child: isWalletSelected ? const Icon(Icons.clear, color: Colors.red) : Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.radiusSmall), border: Border.all(color: Theme.of(context).primaryColor, width: 1)),
-              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: Dimensions.paddingSizeLarge),
-              child: Text('apply'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge), color: Theme.of(context).primaryColor),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: Dimensions.paddingSizeLarge),
+              child: Text('apply'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white)),
             ),
           ),
         ]),
@@ -270,7 +282,7 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
         Container(
           margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
           decoration: BoxDecoration(
-            color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
+            color: ProfileTokens.of(context).fieldFill,
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -286,3 +298,6 @@ class _ParcelPaymentMethodBottomSheetState extends State<ParcelPaymentMethodBott
   }
 
 }
+
+// SUMMARY
+// Bottom sheet for picking how a parcel is paid: a total-bill banner, wallet, cash on delivery, online gateways and offline payment as selectable option cards.

@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/wallet/controllers/wallet_controller.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -44,6 +45,8 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return Column(mainAxisSize: MainAxisSize.min, children: [
 
       Align(
@@ -55,10 +58,11 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Theme.of(context).cardColor,
+              color: t.dialogSurface,
+              border: Border.all(color: t.dialogBorder),
             ),
-            padding: const EdgeInsets.all(3),
-            child: const Icon(Icons.clear),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            child: Icon(Icons.clear, color: t.text, size: 20),
           ),
         ),
       ),
@@ -71,8 +75,9 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
 
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 1.2),
+            color: t.dialogSurface,
+            border: Border.all(color: t.dialogBorder),
           ),
           width: context.width * 0.9,
           constraints: BoxConstraints(
@@ -81,10 +86,10 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
           ),
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('add_fund_to_wallet'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+            Text('add_fund_to_wallet'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text)),
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Text('add_fund_form_secured_digital_payment_gateways'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center),
+            Text('add_fund_form_secured_digital_payment_gateways'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textSecondary), textAlign: TextAlign.center),
             const SizedBox(height: Dimensions.paddingSizeLarge),
 
             CustomTextField(
@@ -113,7 +118,7 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
             Flexible(
               child: RichText(
                 text: TextSpan(children: [
-                  TextSpan(text: 'choose_payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color)),
+                  TextSpan(text: 'choose_payment_method'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text)),
                   const TextSpan(text: ' '),
                   TextSpan(
                     text: 'faster_and_secure_way_to_pay_bill'.tr,
@@ -142,19 +147,21 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
                             walletController.changeDigitalPaymentName(Get.find<SplashController>().configModel!.activePaymentMethodList![index].getWay!);
                           },
                           child: Container(
+                            margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                             decoration: BoxDecoration(
-                                color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.05) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+                              color: isSelected ? t.brand.withValues(alpha: 0.08) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                              border: Border.all(color: isSelected ? t.brand : t.cardBorder, width: isSelected ? 1.5 : 1),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeLarge),
+                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
                             child: Row(children: [
                               Container(
                                 height: 20, width: 20,
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle, color: isSelected ? Colors.green : Theme.of(context).cardColor,
-                                  border: Border.all(color: Theme.of(context).disabledColor),
+                                  shape: BoxShape.circle, color: isSelected ? t.brand : Colors.transparent,
+                                  border: Border.all(color: isSelected ? t.brand : t.chevron, width: 1.5),
                                 ),
-                                child: Icon(Icons.check, color: Theme.of(context).cardColor, size: 16),
+                                child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 14) : null,
                               ),
                               const SizedBox(width: Dimensions.paddingSizeDefault),
 
@@ -166,14 +173,14 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
 
                               Text(
                                 Get.find<SplashController>().configModel!.activePaymentMethodList![index].getWayTitle!,
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text),
                               ),
                             ]),
                           ),
                         );
                       },
                     ),
-                    const SizedBox(height: Dimensions.paddingSizeLarge),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
 
                   ]),
                 ),
@@ -181,6 +188,7 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
             ),
 
             CustomButton(
+              radius: Dimensions.radiusExtraLarge * 2,
               buttonText: 'add_fund'.tr,
               isLoading: walletController.isLoading,
               onPressed: () => _onAddFundButtonClicked(walletController),

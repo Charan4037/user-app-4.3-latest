@@ -9,6 +9,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
@@ -46,9 +47,11 @@ class _NewPassScreenState extends State<NewPassScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return Scaffold(
-      backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : Theme.of(context).cardColor,
-      appBar:  widget.fromDialog ? null : CustomAppBar(title: widget.fromPasswordChange ? 'change_password'.tr : 'reset_password'.tr),
+      backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : t.page,
+      appBar:  widget.fromDialog ? null : CustomAppBar(title: widget.fromPasswordChange ? 'change_password'.tr : 'reset_password'.tr, backgroundColor: t.card),
       body:  SafeArea(child: Center(child: SingleChildScrollView(
         controller: _scrollController,
         physics: const BouncingScrollPhysics(),
@@ -57,10 +60,9 @@ class _NewPassScreenState extends State<NewPassScreen> {
           height: widget.fromDialog ? 516 : null,
           width: widget.fromDialog ? 475 : context.width > 700 ? 700 : context.width,
           margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: context.width > 700 ? BoxDecoration(
+          decoration: widget.fromDialog ? (context.width > 700 ? BoxDecoration(
             color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            boxShadow: widget.fromDialog ? null : [BoxShadow(color: Colors.grey[Get.isDarkMode ? 700 : 300]!, blurRadius: 5, spreadRadius: 1)],
-          ) : null,
+          ) : null) : t.cardDecoration(),
           child: Column(
             children: [
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -73,14 +75,14 @@ class _NewPassScreenState extends State<NewPassScreen> {
               ) : const SizedBox(),
 
               Padding(
-                padding: widget.fromDialog ? const EdgeInsets.all(Dimensions.paddingSizeExtremeLarge) : context.width > 700 ? const EdgeInsets.all(Dimensions.paddingSizeDefault) : const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                padding: widget.fromDialog ? const EdgeInsets.all(Dimensions.paddingSizeExtremeLarge) : const EdgeInsets.all(Dimensions.paddingSizeLarge),
                 child: Column(children: [
-                  Image.asset(Images.changePass, height: 170, width: 170),
+                  Image.asset(Images.changePass, height: 130, width: 130),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                  Text('enter_new_password'.tr, style: robotoRegular.copyWith(), textAlign: TextAlign.center),
+                  Text('enter_new_password'.tr, style: robotoMedium.copyWith(color: t.textSecondary), textAlign: TextAlign.center),
 
-                  const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
+                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                   CustomTextField(
                     titleText: '8+characters'.tr,
@@ -109,12 +111,12 @@ class _NewPassScreenState extends State<NewPassScreen> {
                     validator: (value) => ValidateCheck.validateEmptyText(value, 'please_enter_confirm_password'.tr),
                   ),
 
-                  const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
+                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                   GetBuilder<ProfileController>(builder: (profileController) {
                     return GetBuilder<VerificationController>(builder: (verificationController) {
                       return CustomButton(
-                        radius: Dimensions.radiusDefault,
+                        radius: Dimensions.radiusExtraLarge * 2,
                         buttonText: 'change_password'.tr,
                         isLoading: widget.fromPasswordChange ? profileController.isLoading : verificationController.isLoading,
                         onPressed: () => _onPressedPasswordChange(),
@@ -183,3 +185,7 @@ class _NewPassScreenState extends State<NewPassScreen> {
     });
   }
 }
+
+// SUMMARY
+// Change / reset password page. Shows a short prompt and the new and confirm password fields in an outlined card with
+// a pill save button, and sends the new password to the profile or verification service.

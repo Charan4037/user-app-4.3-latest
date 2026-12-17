@@ -171,7 +171,7 @@ class StoreCardWithDistance extends StatelessWidget {
                             ),
 
                            !fromTopOffers! ? Row(children: [
-                              Icon(Icons.location_on_outlined, color: isPharmacy ? Colors.blue : Theme.of(context).primaryColor, size: 15),
+                              Icon(Icons.location_on_outlined, color: isPharmacy ? Theme.of(context).primaryColor : Theme.of(context).primaryColor, size: 15),
                               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                               Expanded(child: Text(
                                 store.address ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,

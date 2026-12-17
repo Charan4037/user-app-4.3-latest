@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_loader.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
@@ -95,10 +97,13 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = Get.find<AuthController>().isLoggedIn();
-    return Scaffold(
+    final ProfileTokens t = ProfileTokens.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light),
+      child: Scaffold(
       appBar: ResponsiveHelper.isDesktop(context) ? const WebMenuBar() : null,
       endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: t.page,
       body: GetBuilder<ProfileController>(builder: (profileController) {
 
         if(profileController.userInfoModel != null && _phoneController.text.isEmpty && _isPhoneLoading) {
@@ -116,35 +121,32 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
         }
 
         return isLoggedIn ? profileController.userInfoModel != null ? ResponsiveHelper.isDesktop(context) ? webView(profileController, isLoggedIn) : ProfileBgWidget(
-          backButton: true,
           circularImage: Center(child: Stack(children: [
 
-            ClipOval(child: profileController.pickedFile != null ? GetPlatform.isWeb ? Image.network(
-              profileController.pickedFile!.path, width: 100, height: 100, fit: BoxFit.cover) : Image.file(
-              File(profileController.pickedFile!.path), width: 100, height: 100, fit: BoxFit.cover) : FadeInImage.assetNetwork(
-                placeholder: Images.placeholder,
-                image: '${profileController.userInfoModel!.imageFullUrl}',
-                height: 100, width: 100, fit: BoxFit.cover,
-                imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholder, height: 100, width: 100, fit: BoxFit.cover),
-            )),
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: ClipOval(child: profileController.pickedFile != null ? GetPlatform.isWeb ? Image.network(
+                profileController.pickedFile!.path, width: 94, height: 94, fit: BoxFit.cover) : Image.file(
+                File(profileController.pickedFile!.path), width: 94, height: 94, fit: BoxFit.cover) : FadeInImage.assetNetwork(
+                  placeholder: Images.placeholder,
+                  image: '${profileController.userInfoModel!.imageFullUrl}',
+                  height: 94, width: 94, fit: BoxFit.cover,
+                  imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholder, height: 94, width: 94, fit: BoxFit.cover),
+              )),
+            ),
 
             Positioned(
-              bottom: 0, right: 0, top: 0, left: 0,
+              bottom: 0, right: 0,
               child: InkWell(
                 onTap: () => profileController.pickImage(),
                 child: Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3), shape: BoxShape.circle,
-                    border: Border.all(width: 1, color: Theme.of(context).primaryColor),
+                    color: t.brand, shape: BoxShape.circle,
+                    border: Border.all(width: 2, color: Colors.white),
                   ),
-                  child: Container(
-                    margin: const EdgeInsets.all(25),
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2, color: Colors.white),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.camera_alt, color: Colors.white),
-                  ),
+                  child: const Icon(Icons.camera_alt_outlined, color: Colors.white, size: 18),
                 ),
               ),
             ),
@@ -154,21 +156,16 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
             Expanded(child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               child: Center(child: SizedBox(width: 1170, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                SizedBox(height: 20, width: context.width),
-
                 Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeDefault),
+                  width: double.infinity,
+                  decoration: t.cardDecoration(),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                    Text('basic_information'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                    Text('basic_information'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.text)),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
                     CustomTextField(
@@ -183,7 +180,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                       required: true,
                       validator: (value) => ValidateCheck.validateEmptyText(value, "please_enter_first_name".tr),
                     ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
+                    const SizedBox(height: Dimensions.paddingSizeLarge),
 
                     CustomTextField(
                       titleText: 'enter_email'.tr,
@@ -203,41 +200,33 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                         }
                       },
                     ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
+                    const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                    Stack(children: [
-
-                      CustomTextField(
-                        titleText: 'write_phone_number'.tr,
-                        controller: _phoneController,
-                        focusNode: _phoneFocus,
-                        inputType: TextInputType.phone,
-                        prefixIcon: CupertinoIcons.lock_fill,
-                        isEnabled: !profileController.userInfoModel!.isPhoneVerified! || profileController.userInfoModel!.phone == null,
-                        fromUpdateProfile: true,
-                        labelText: 'phone'.tr,
-                        required: true,
-                        isPhone: true,
-                        onCountryChanged: (CountryCode countryCode) => _countryDialCode = countryCode.dialCode,
-                        countryDialCode: _countryDialCode ?? Get.find<LocalizationController>().locale.countryCode,
-                        suffixImage: profileController.userInfoModel!.isPhoneVerified! ? Images.verifiedIcon : null,
-                      ),
-
-                      Positioned(
-                        right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault,
-                        child: !profileController.userInfoModel!.isPhoneVerified! && Get.find<SplashController>().configModel!.centralizeLoginSetup!.phoneVerificationStatus! ? InkWell(
-                          onTap: () async {
-                            if(!profileController.userInfoModel!.isPhoneVerified! && Get.find<SplashController>().configModel!.centralizeLoginSetup!.phoneVerificationStatus!) {
-                              Get.dialog(const CustomLoaderWidget());
-                              await _updateProfile(profileController: profileController, fromButton: false, fromPhone: true);
-                            }
-                          },
+                    CustomTextField(
+                      titleText: 'write_phone_number'.tr,
+                      controller: _phoneController,
+                      focusNode: _phoneFocus,
+                      inputType: TextInputType.phone,
+                      prefixIcon: CupertinoIcons.lock_fill,
+                      isEnabled: !profileController.userInfoModel!.isPhoneVerified! || profileController.userInfoModel!.phone == null,
+                      fromUpdateProfile: true,
+                      labelText: 'phone'.tr,
+                      required: true,
+                      isPhone: true,
+                      onCountryChanged: (CountryCode countryCode) => _countryDialCode = countryCode.dialCode,
+                      countryDialCode: _countryDialCode ?? Get.find<LocalizationController>().locale.countryCode,
+                      suffixImage: profileController.userInfoModel!.isPhoneVerified! ? Images.verifiedIcon : null,
+                      suffixChild: !profileController.userInfoModel!.isPhoneVerified! && Get.find<SplashController>().configModel!.centralizeLoginSetup!.phoneVerificationStatus! ? InkWell(
+                        onTap: () async {
+                          Get.dialog(const CustomLoaderWidget());
+                          await _updateProfile(profileController: profileController, fromButton: false, fromPhone: true);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                           child: Image.asset(Images.unverifiedIcon, height: 20, width: 20, fit: BoxFit.cover),
-                        ) : const SizedBox(),
-                      ),
-
-                    ]),
-
+                        ),
+                      ) : null,
+                    ),
                   ]),
                 ),
 
@@ -256,7 +245,8 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
               child: CustomButton(
                 isLoading: profileController.isLoading,
                 onPressed: () => _updateProfile(profileController: profileController, fromButton: true, fromPhone: false),
-                margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                radius: Dimensions.radiusExtraLarge * 2,
                 buttonText: 'update'.tr,
               ),
             ),
@@ -269,6 +259,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           }),
         );
       }),
+      ),
     );
   }
 
@@ -475,3 +466,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     }
   }
 }
+
+// SUMMARY
+// Edit profile screen. Lets the customer change their picture, name, email and phone, with verification for
+// email and phone, a change-password row and an update button, plus a separate web layout and the signed-out state.

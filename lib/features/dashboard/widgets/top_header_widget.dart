@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/widgets/cart_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/features/notification/controllers/notification_controller.dart';
 import 'package:sixam_mart/features/cart/screens/global_cart_screen.dart';
@@ -21,6 +22,7 @@ class TopHeaderWidget extends StatelessWidget {
   final String? title;
   final VoidCallback? onBackTap;
   final bool showModuleTabs;
+  final bool attachedToSearch;
 
   const TopHeaderWidget({
     super.key,
@@ -29,12 +31,17 @@ class TopHeaderWidget extends StatelessWidget {
     this.title,
     this.onBackTap,
     this.showModuleTabs = true,
+    this.attachedToSearch = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Theme.of(context).disabledColor.withAlpha(30),
+      padding: EdgeInsets.only(bottom: attachedToSearch ? 0 : Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: ProfileTokens.of(context).headerColor,
+        borderRadius: attachedToSearch ? null : const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusExtraLarge * 1.2)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -82,7 +89,7 @@ class DashboardAppBar extends StatelessWidget {
                         title!,
                         style: robotoBold.copyWith(
                           fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          color: Colors.white,
                         ),
                       )
                     : GetBuilder<LocationController>(builder: (locationController) {
@@ -102,7 +109,7 @@ class DashboardAppBar extends StatelessWidget {
                             isParcelModule || moduleType == AppConstants.ride ? 'pickup_at'.tr : 'deliver_to'.tr,
                             style: robotoBold.copyWith(
                               fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
+                              color: Colors.white,
                               height: 110 * 0.01,
                             ),),
                         ),
@@ -113,7 +120,7 @@ class DashboardAppBar extends StatelessWidget {
                             Icon(
                               CupertinoIcons.placemark,
                               size: Dimensions.fontSizeLarge,
-                              color: Theme.of(context).disabledColor,
+                              color: Colors.white70,
                             ),
                             const SizedBox(width: 2),
 
@@ -124,7 +131,7 @@ class DashboardAppBar extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: robotoRegular.copyWith(
                                   fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5),
+                                  color: Colors.white.withValues(alpha: 0.85),
                                   height: 130 * 0.01,
                                 ),
                               ),
@@ -133,6 +140,7 @@ class DashboardAppBar extends StatelessWidget {
                             Icon(
                               Icons.keyboard_arrow_down_outlined,
                               size:  Dimensions.fontSizeLarge,
+                              color: Colors.white,
                             ),
                             const SizedBox(width: 64,)
                           ],
@@ -197,12 +205,13 @@ class _HeaderActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-        child: child,
+    return Material(
+      color: Theme.of(context).cardColor,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(width: 40, height: 40, child: Center(child: child)),
       ),
     );
   }
@@ -239,18 +248,12 @@ class ModuleTabs extends StatelessWidget {
               overlayColor: WidgetStateProperty.all(Colors.transparent),
               indicator: BoxDecoration(
                 color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusDefault)),
-                boxShadow: lightShadow,
+                borderRadius: BorderRadius.circular(17),
               ),
-              labelStyle: robotoBold.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).textTheme.bodyLarge!.color,
-              ),
-              unselectedLabelStyle: robotoBold.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-              ),
-              labelColor: Theme.of(context).textTheme.bodyLarge?.color,
-              unselectedLabelColor: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: 0.5),
+              labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+              unselectedLabelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+              labelColor: ProfileTokens.of(context).dark ? Colors.white : ProfileTokens.of(context).brand,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.85),
               onTap: (index) => tabs[index].onTap?.call(),
               tabs: tabs.map((tab) {
                 return Tab(text: tab.label);
@@ -373,14 +376,13 @@ class _HomeTabPlaceholder extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusDefault)),
-        boxShadow: lightShadow,
+        borderRadius: BorderRadius.circular(17),
       ),
       child: Text(
         'home'.tr,
         style: robotoBold.copyWith(
           fontSize: Dimensions.fontSizeDefault,
-          color: Theme.of(context).textTheme.bodyLarge?.color,
+          color: ProfileTokens.of(context).dark ? Colors.white : ProfileTokens.of(context).brand,
         ),
       ),
     );
@@ -419,7 +421,7 @@ class _Bar extends StatelessWidget {
   }
 }
 
-Color _shimmerColor(BuildContext context) {
-  final bool isDark = Theme.of(context).brightness == Brightness.dark;
-  return isDark ? Colors.white.withValues(alpha: 0.18) : const Color(0xFFE9E9E9);
-}
+Color _shimmerColor(BuildContext context) => Colors.white.withValues(alpha: 0.28);
+
+// SUMMARY
+// Home header filled with the brand colour. Holds the delivery address, the cart and notification buttons and the module tabs, with white text, round white buttons and a white pill on the selected tab.

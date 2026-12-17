@@ -1,4 +1,5 @@
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/address/controllers/address_controller.dart';
 import 'package:sixam_mart/features/address/widgets/address_confirmation_dialogue.dart';
 import 'package:sixam_mart/common/widgets/address_widget.dart';
@@ -51,27 +52,23 @@ class _AddressScreenState extends State<AddressScreen> {
   @override
   Widget build(BuildContext context) {
     bool isLoggedIn = AuthHelper.isLoggedIn();
+    final ProfileTokens t = ProfileTokens.of(context);
     return GetBuilder<AddressController>(
       builder: (addressController) {
         return Scaffold(
-          appBar: CustomAppBar(title: 'my_address'.tr, backButton: widget.fromDashboard ? false : true),
+          backgroundColor: t.page,
+          appBar: CustomAppBar(title: 'my_address'.tr, backButton: widget.fromDashboard ? false : true, backgroundColor: t.card),
           endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
           floatingActionButton: ResponsiveHelper.isDesktop(context) || !isLoggedIn ? null : (addressController.addressList != null
           && addressController.addressList!.isEmpty) ? null : FloatingActionButton(
             backgroundColor: Theme.of(context).primaryColor,
+            shape: const CircleBorder(),
             onPressed: () => Get.toNamed(RouteHelper.getAddAddressRoute(false, false, 0, isNavbar: true)),
-            child: Icon(Icons.add, color: Theme.of(context).cardColor),
+            child: const Icon(Icons.add, color: Colors.white),
           ),
           floatingActionButtonLocation: ResponsiveHelper.isDesktop(context) ? FloatingActionButtonLocation.centerFloat : null,
-          body: Container(
+          body: SizedBox(
             height: context.height,
-            decoration: BoxDecoration(image: DecorationImage(
-                image: AssetImage(ResponsiveHelper.isDesktop(context) ? Images.addressCity : Images.city),
-                alignment: ResponsiveHelper.isDesktop(context) ? Alignment.center : Alignment.bottomCenter,
-              fit: BoxFit.fitWidth,
-            ),
-
-            ),
             child: isLoggedIn ? RefreshIndicator(
               onRefresh: () async {
                 await addressController.getAddressList();
@@ -92,12 +89,12 @@ class _AddressScreenState extends State<AddressScreen> {
 
                             addressController.addressList != null ? addressController.addressList!.isNotEmpty ?
                             Padding(
-                              padding: ResponsiveHelper.isMobile(context) ? const EdgeInsets.all(Dimensions.paddingSizeSmall) : EdgeInsets.zero,
+                              padding: ResponsiveHelper.isMobile(context) ? const EdgeInsets.all(Dimensions.paddingSizeDefault) : EdgeInsets.zero,
                               child: GridView.builder(
                                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisSpacing: Dimensions.paddingSizeLarge,
-                                  mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0.01,
-                                  childAspectRatio: ResponsiveHelper.isDesktop(context) ? 4 : 4.8,
+                                  mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 0,
+                                  mainAxisExtent: ResponsiveHelper.isDesktop(context) ? 96 : 84,
                                   crossAxisCount: ResponsiveHelper.isMobile(context) ? 1 : 3,
                                 ),
                                 physics: const NeverScrollableScrollPhysics(),
@@ -107,11 +104,7 @@ class _AddressScreenState extends State<AddressScreen> {
                                   return (ResponsiveHelper.isDesktop(context) && (index == addressController.addressList!.length)) ?
                                   Container(
                                       margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                      decoration:  BoxDecoration(
-                                        color: Theme.of(context).cardColor,
-                                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                        boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: 0.1), blurRadius: 5, spreadRadius: 1)],
-                                      ),
+                                      decoration: t.cardDecoration(),
                                       child: CustomInkWell(
                                         onTap: () => Get.toNamed(RouteHelper.getAddAddressRoute(false, false, 0)),
                                         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -172,3 +165,7 @@ class _AddressScreenState extends State<AddressScreen> {
     );
   }
 }
+
+// SUMMARY
+// My Address page. Lists the customer's saved addresses as outlined cards with edit and delete, offers an
+// add button, and shows the empty and signed-out states.

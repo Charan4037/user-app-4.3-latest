@@ -1408,10 +1408,10 @@ class _ProductDetailsSection extends StatelessWidget {
               trimMode: TrimMode.Line,
               trimLines: 3,
               colorClickableText: Theme.of(context).primaryColor,
-              lessStyle: robotoBold.copyWith(color: Colors.blueAccent),
+              lessStyle: robotoBold.copyWith(color: Theme.of(context).primaryColor),
               trimCollapsedText: 'read_more'.tr,
               moreStyle: robotoBold.copyWith(
-                color: Colors.blueAccent,
+                color: Theme.of(context).primaryColor,
                 decoration: TextDecoration.underline,
               ),
               trimExpandedText: ' ${'show_less'.tr}',
@@ -2064,7 +2064,7 @@ class _ReviewerTileState extends State<_ReviewerTile> {
                         _replyExpanded ? 'hide_reply'.tr : 'see_reply'.tr,
                         style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
-                          color: Colors.blue,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
@@ -2072,10 +2072,10 @@ class _ReviewerTileState extends State<_ReviewerTile> {
                         turns: _replyExpanded ? 0.5 : 0,
                         duration: const Duration(milliseconds: 250),
                         curve: Curves.easeInOut,
-                        child: const Icon(
+                        child: Icon(
                           Icons.keyboard_arrow_down,
                           size: 18,
-                          color: Colors.blue,
+                          color: Theme.of(context).primaryColor,
                         ),
                       ),
                     ],
@@ -2396,7 +2396,7 @@ class _AlsoLoveSectionState extends State<_AlsoLoveSection> {
             curve: Curves.easeInOut,
             alignment: Alignment.topCenter,
             child: !_expanded ? const SizedBox(width: double.infinity) : SizedBox(
-              height: 280,
+              height: FoodItemCard.heightFor(150),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: others.length,

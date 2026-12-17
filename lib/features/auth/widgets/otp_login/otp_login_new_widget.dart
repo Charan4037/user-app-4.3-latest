@@ -116,7 +116,7 @@ class OtpLoginNewWidget extends StatelessWidget {
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                  child: Text('sign_up'.tr, style: robotoMedium.copyWith(color: Colors.blueAccent)),
+                  child: Text('sign_up'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
                 ),
               ),
             ]),

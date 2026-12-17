@@ -31,7 +31,7 @@ class ProPlanBannerWidget extends StatelessWidget {
         return Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: const Color(0xFF4B6CE0),
+            color: Theme.of(context).primaryColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
           ),
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),

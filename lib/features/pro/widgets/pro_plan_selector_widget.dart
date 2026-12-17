@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
 import 'package:sixam_mart/features/pro/domain/models/pro_plan_model.dart';
 import 'package:sixam_mart/features/pro/widgets/pro_payment_bottom_sheet_widget.dart';
@@ -8,6 +7,7 @@ import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 class ProPlanSelectorWidget extends StatefulWidget {
   final List<PlanItem> plans;
@@ -59,7 +59,8 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
 
   @override
   Widget build(BuildContext context) {
-    const Color buttonColor = Color(0xffA16BFF);
+    final ProfileTokens t = ProfileTokens.of(context);
+    final Color buttonColor = t.brand;
     final int selectedPlanIndex = _getSelectedPlanIndex(widget.plans);
     final PlanItem? selectedPlan = widget.plans.isNotEmpty ? widget.plans[selectedPlanIndex] : null;
     final List<MapEntry<int, PlanItem>> selectedDurationPlans = selectedPlan != null ? _getSelectedDurationPlans(widget.plans, selectedPlan) : [];
@@ -81,24 +82,21 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
         _buildPriceRow(context, selectedPlan, buttonColor),
         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-        Center(child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if(widget.onCancel != null) Padding(
-              padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-              child: CustomButton(
-                height: 45, width: 100,
-                color: Theme.of(context).disabledColor.withValues(alpha: 0.3),
-                onPressed: widget.onCancel,
-                radius: Dimensions.radiusSmall,
-                buttonText: 'back'.tr,
-                fontSize: Dimensions.fontSizeSmall,
-                textColor: Theme.of(context).textTheme.bodyLarge!.color,
+        Row(children: [
+          if(widget.onCancel != null) ...[
+            Expanded(child: OutlinedButton(
+              onPressed: widget.onCancel,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                side: BorderSide(color: t.fieldBorder),
+                shape: const StadiumBorder(),
               ),
-            ),
-            _buildSubscribeButton(context, selectedPlan, buttonColor, widget.onCancel),
+              child: Text('back'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text)),
+            )),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
           ],
-        )),
+          Expanded(flex: 2, child: _buildSubscribeButton(context, selectedPlan, buttonColor, widget.onCancel)),
+        ]),
       ],
     );
   }
@@ -107,7 +105,7 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('select_duration'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+        Text('select_duration'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text)),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         Stack(
           children: [
@@ -115,8 +113,9 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
               padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
               width: double.infinity,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                color: Theme.of(context).disabledColor.withAlpha(20),
+                borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 2),
+                color: ProfileTokens.of(context).fieldFill,
+                border: Border.all(color: ProfileTokens.of(context).fieldBorder),
               ),
               child: SingleChildScrollView(
                 controller: _durationScrollController,
@@ -132,21 +131,15 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
                           decoration: BoxDecoration(
-                            color: isSelected ? Theme.of(context).cardColor : Colors.transparent,
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            boxShadow: [
-                              if(isSelected) BoxShadow(
-                                color: Theme.of(context).disabledColor.withAlpha(30),
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            color: isSelected ? color : Colors.transparent,
+                            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 2),
                           ),
                           child: Text(
                             _getDurationKey(durationPlan.value),
                             textAlign: TextAlign.center,
                             style: robotoBold.copyWith(
                               fontSize: Dimensions.fontSizeSmall,
-                              color: isSelected ? color : Theme.of(context).textTheme.bodyLarge?.color,
+                              color: isSelected ? Colors.white : ProfileTokens.of(context).textSecondary,
                             ),
                           ),
                         ),
@@ -197,26 +190,31 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
       itemBuilder: (context, index) {
         final MapEntry<int, PlanItem> entryItem = plans[index];
         final bool isSelected = _selectedPlanIndex == entryItem.key;
+        final ProfileTokens t = ProfileTokens.of(context);
         return InkWell(
           onTap: () => setState(() => _selectedPlanIndex = entryItem.key),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
           child: Container(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              border: Border.all(color: isSelected ? Theme.of(context).primaryColor.withAlpha(200) : Theme.of(context).disabledColor.withValues(alpha: 0.2)),
+              color: isSelected ? t.brand.withValues(alpha: 0.08) : null,
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+              border: Border.all(color: isSelected ? t.brand : t.fieldBorder, width: isSelected ? 1.6 : 1.2),
             ),
             child: Row(
               children: [
-                Expanded(child: Text(entryItem.value.planName ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault))),
+                Icon(isSelected ? Icons.radio_button_checked : Icons.radio_button_off, size: 22, color: isSelected ? t.brand : t.chevron),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+
+                Expanded(child: Text(entryItem.value.planName ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text))),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 Text(
                   PriceConverter.convertPrice(entryItem.value.price ?? 0),
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text),
                 ),
                 Text(
                   ' / ${entryItem.value.durationLabel ?? ''}',
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: t.textMuted),
                 ),
               ],
             ),
@@ -228,16 +226,16 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
 
   Widget _buildPriceRow(BuildContext context, PlanItem? plan, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeLarge),
       decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: color.withAlpha(50)),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(plan?.planName ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 1, overflow: TextOverflow.ellipsis,)),
+          Expanded(child: Text(plan?.planName ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text), maxLines: 1, overflow: TextOverflow.ellipsis,)),
           const  SizedBox(width: Dimensions.paddingSizeSmall,),
 
           RichText(
@@ -245,11 +243,11 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
               children: [
                 TextSpan(
                   text: PriceConverter.convertPrice(plan?.price),
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text),
                 ),
                 TextSpan(
                   text: ' / ${plan?.durationLabel ?? ''}',
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).textMuted),
                 ),
               ],
             ),
@@ -278,8 +276,9 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: buttonColor,
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+          shape: const StadiumBorder(),
           elevation: 0,
         ),
         child: proController.isSubscribeLoading ? SizedBox(
@@ -340,3 +339,7 @@ class _ProPlanSelectorWidgetState extends State<ProPlanSelectorWidget> {
     return plan.durationLabel?.trim().isNotEmpty == true ? plan.durationLabel! : (plan.duration?.toString() ?? '');
   }
 }
+
+// SUMMARY
+// Plan chooser on the subscription page: a duration switch, the plans for that duration, the price of the chosen one
+// and the subscribe, renew or shift button, with a back button when renewing.

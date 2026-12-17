@@ -1,4 +1,5 @@
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/auth/controllers/auth_controller.dart';
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
 import 'package:sixam_mart/features/pro/widgets/pro_terms_bottom_sheet_widget.dart';
@@ -123,11 +124,14 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> with Wi
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
     if(!AuthHelper.isLoggedIn()) {
       return Scaffold(
+        backgroundColor: t.page,
         appBar: widget.fromDialog ? null : CustomAppBar(
           title: 'subscription_plan'.tr,
           backButton: true,
+          backgroundColor: t.card,
         ),
         body: NotLoggedInScreen(callBack: (bool value)  {
           initCall();
@@ -139,10 +143,11 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> with Wi
       final bool isPro = profileController.userInfoModel?.proStatus == true;
       final bool isRenewal = _isRenewalMode;
       return Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: t.page,
         appBar: widget.fromDialog ? null : CustomAppBar(
           title: isPro ? 'my_subscription'.tr : 'subscription_plan'.tr,
           backButton: true,
+          backgroundColor: t.card,
         ),
         endDrawer: widget.fromDialog ? null : const MenuDrawer(),
         endDrawerEnableOpenDragGesture: false,
@@ -201,10 +206,7 @@ class _SubscribedView extends StatelessWidget {
           if(proController.faqList?.isNotEmpty ?? false) Container(
             width: double.infinity,
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                border: Border.all(color: Theme.of(context).disabledColor.withAlpha(100))
-            ),
+            decoration: ProfileTokens.of(context).cardDecoration(),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -241,46 +243,31 @@ class _UnsubscribedView extends StatelessWidget {
         children: [
           if(fromDialog) const SizedBox(height: 60),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-          Center(child: Text('choose_your_pro_plan'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge))),
+          Center(child: Text('choose_your_pro_plan'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: ProfileTokens.of(context).text))),
           Center(
             child: Text(
               'unlock_exclusive_benefits_save_more'.tr,
               textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).textSecondary),
             ),
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-              border: Border.all(color: Theme.of(context).disabledColor.withAlpha(100))
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProPlanCardWidget(model: model,),
+          ProPlanCardWidget(model: model),
 
-                if (plans.isNotEmpty) Padding(
-                  padding: const EdgeInsetsGeometry.all(Dimensions.paddingSizeDefault),
-                  child: Column(children: [
-                    const SizedBox(height: Dimensions.paddingSizeLarge),
-                    ProPlanSelectorWidget(plans: plans),
-                  ]),
-                )
-              ],
-            ),
+          if (plans.isNotEmpty) Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+            decoration: ProfileTokens.of(context).cardDecoration(),
+            child: ProPlanSelectorWidget(plans: plans),
           ),
 
           const SizedBox(height: Dimensions.paddingSizeExtraLarge),
           if(proController.faqList?.isNotEmpty ?? false) Container(
             width: double.infinity,
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                border: Border.all(color: Theme.of(context).disabledColor.withAlpha(100))
-            ),
+            decoration: ProfileTokens.of(context).cardDecoration(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -320,40 +307,28 @@ class _RenewalView extends StatelessWidget {
         children: [
           if(fromDialog) const SizedBox(height: 60),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-          Center(child: Text('renew_your_subscription'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge))),
+          Center(child: Text('renew_your_subscription'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: ProfileTokens.of(context).text))),
           Center(
             child: Text(
               'unlock_exclusive_benefits_save_more'.tr,
               textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).textSecondary),
             ),
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-              border: Border.all(color: Theme.of(context).disabledColor.withAlpha(100)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProPlanCardWidget(model: model),
+          ProPlanCardWidget(model: model),
 
-                if (plans.isNotEmpty) Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Column(children: [
-                    const SizedBox(height: Dimensions.paddingSizeLarge),
-                    ProPlanSelectorWidget(
-                      plans: plans,
-                      currentPlanId: proController.activeOfferModel?.benefit?.planId,
-                      isRenewal: true,
-                      onCancel: onCancel,
-                    ),
-                  ]),
-                ),
-              ],
+          if (plans.isNotEmpty) Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+            decoration: ProfileTokens.of(context).cardDecoration(),
+            child: ProPlanSelectorWidget(
+              plans: plans,
+              currentPlanId: proController.activeOfferModel?.benefit?.planId,
+              isRenewal: true,
+              onCancel: onCancel,
             ),
           ),
 
@@ -361,10 +336,7 @@ class _RenewalView extends StatelessWidget {
           if(proController.faqList?.isNotEmpty ?? false) Container(
             width: double.infinity,
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                border: Border.all(color: Theme.of(context).disabledColor.withAlpha(100))
-            ),
+            decoration: ProfileTokens.of(context).cardDecoration(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -420,7 +392,7 @@ class _TermsLink extends StatelessWidget {
           style: robotoMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
             decoration: TextDecoration.underline,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
+            color: ProfileTokens.of(context).brand,
           ),
         ),
       ),
@@ -452,3 +424,7 @@ class _TermsLink extends StatelessWidget {
     }
   }
 }
+
+// SUMMARY
+// Subscription page. Shows the Pro plans to choose from for a customer without a subscription, or the active plan,
+// its benefits, renewal and FAQ for one with it, plus the signed-out state.

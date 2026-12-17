@@ -143,7 +143,7 @@ class ManualLoginNewWidget extends StatelessWidget {
                 onPressed: () {
                   Get.toNamed(RouteHelper.getForgotPassRoute());
                 },
-                child: Text('${'forgot_password'.tr}?', style: robotoRegular.copyWith(color: Colors.blueAccent)),
+                child: Text('${'forgot_password'.tr}?', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
               ),
             ]),
 
@@ -174,7 +174,7 @@ class ManualLoginNewWidget extends StatelessWidget {
             
                 InkWell(
                   onTap: onOtpViewClick,
-                  child: Text('otp'.tr, style: robotoRegular.copyWith(color: Colors.blueAccent, decoration: TextDecoration.underline)),
+                  child: Text('otp'.tr, style: robotoRegular.copyWith(color: Theme.of(context).primaryColor, decoration: TextDecoration.underline)),
                 ),
               ]),
             ]),
@@ -197,7 +197,7 @@ class ManualLoginNewWidget extends StatelessWidget {
             },
             child: Padding(
               padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-              child: Text('sign_up'.tr, style: robotoMedium.copyWith(color: Colors.blueAccent)),
+              child: Text('sign_up'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
             ),
           ),
         ]),

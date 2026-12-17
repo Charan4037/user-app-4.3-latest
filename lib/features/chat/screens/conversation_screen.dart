@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/not_logged_in_screen.dart';
@@ -88,8 +89,11 @@ class _ConversationScreenState extends State<ConversationScreen> with SingleTick
       final List<Conversation?> visibleConversations = Get.find<ChatController>()
           .conversationsOfType(conversation?.conversations, activeType);
 
+      final ProfileTokens t = ProfileTokens.of(context);
+
       return Scaffold(
-        appBar: CustomAppBar(title: 'conversation_list'.tr, backButton: !widget.fromNavBar),
+        backgroundColor: t.page,
+        appBar: CustomAppBar(title: 'conversation_list'.tr, backButton: !widget.fromNavBar, backgroundColor: t.card),
         endDrawer: const MenuDrawer(), endDrawerEnableOpenDragGesture: false,
         floatingActionButton: (chatController.conversationModel != null && !chatController.hasAdmin) && !ResponsiveHelper.isDesktop(context) ? FloatingActionButton.extended(
           label: SizedBox(
@@ -113,7 +117,7 @@ class _ConversationScreenState extends State<ConversationScreen> with SingleTick
           searchController: _searchController,
           initCall: initCall,
         ) : Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           child: Column(children: [
 
             (AuthHelper.isLoggedIn() && conversation != null && conversation.conversations != null
@@ -256,13 +260,11 @@ class _ConversationTile extends StatelessWidget {
           && conversationItem.lastMessage?.senderId != myId
           && (conversationItem.unreadMessageCount ?? 0) > 0;
 
+      final ProfileTokens t = ProfileTokens.of(context);
+
       return Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          // Shadow carries the unread state, the same way the notification list does.
-          boxShadow: isUnread ? [const BoxShadow(color: Colors.black12, spreadRadius: 1, blurRadius: 5)] : [],
-        ),
+        // The brand-coloured outline carries the unread state.
+        decoration: t.cardDecoration(borderColor: isUnread ? t.brand : null, borderWidth: isUnread ? 1.5 : 1),
         child: CustomInkWell(
           onTap: () {
             if(user != null) {
@@ -282,7 +284,7 @@ class _ConversationTile extends StatelessWidget {
             }
           },
           highlightColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.1),
-          radius: Dimensions.radiusDefault,
+          radius: Dimensions.radiusLarge,
           child: Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             child: Row(children: [
@@ -296,7 +298,7 @@ class _ConversationTile extends StatelessWidget {
                   Expanded(child: Text(
                     title,
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: isUnread ? robotoBold : robotoMedium,
+                    style: (isUnread ? robotoBold : robotoSemiBold).copyWith(color: t.text),
                   )),
                   Padding(
                     padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
@@ -346,3 +348,7 @@ class _ConversationTile extends StatelessWidget {
     });
   }
 }
+
+// SUMMARY
+// Conversation list (Live Chat) page. Lists the customer's chats with vendors, delivery men and support as outlined
+// cards with unread counts, with search, vendor and delivery man tabs, and the signed-out state.

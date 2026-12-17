@@ -842,7 +842,7 @@ class _ExclusiveDealsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final double cardWidth = MediaQuery.sizeOf(context).width * 0.80;
     final double imageHeight = cardWidth * 0.45;
-    final double sectionHeight = imageHeight + 107;
+    final double sectionHeight = imageHeight + 131;
 
     return Container(
       color: Theme.of(context).cardColor,

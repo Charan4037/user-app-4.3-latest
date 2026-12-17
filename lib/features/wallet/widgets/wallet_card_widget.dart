@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
-import 'package:sixam_mart/features/language/controllers/language_controller.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/profile/controllers/profile_controller.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
@@ -17,6 +17,7 @@ class WalletCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     bool isDesktop = ResponsiveHelper.isDesktop(context);
+    final bool canAddFund = Get.find<SplashController>().configModel!.addFundStatus! && Get.find<SplashController>().configModel!.digitalPayment!;
 
     return GetBuilder<ProfileController>(
       builder: (profileController) {
@@ -25,50 +26,54 @@ class WalletCardWidget extends StatelessWidget {
           children: [
             isDesktop ? const SizedBox() : const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Stack(children: [
-              Container(
-                padding: EdgeInsets.all( isDesktop ? 35 : Dimensions.paddingSizeExtraLarge),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  color: Theme.of(context).primaryColor,
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('wallet_amount'.tr,style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [
-                    Text(
-                      PriceConverter.convertPrice(profileController.userInfoModel!.walletBalance), textDirection: TextDirection.ltr,
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: Theme.of(context).cardColor),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Get.find<SplashController>().configModel!.addFundStatus! && Get.find<SplashController>().configModel!.digitalPayment! ? JustTheTooltip(
-                      backgroundColor: Colors.black87,
-                      controller: tooltipController,
-                      preferredDirection: AxisDirection.right,
-                      tailLength: 14,
-                      tailBaseWidth: 20,
-                      content: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          'if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button'.tr,
-                          style: robotoRegular.copyWith(color: Colors.white),
-                        ),
-                      ),
-                      child: InkWell(
-                        onTap: () => tooltipController.showTooltip(),
-                        child: Icon(Icons.info_outline, color: Theme.of(context).cardColor),
-                      ),
-                    ) : const SizedBox(),
-                  ]),
-                ]),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(isDesktop ? 35 : Dimensions.paddingSizeExtraLarge),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+                color: ProfileTokens.of(context).headerColor,
               ),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text('wallet_amount'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white.withValues(alpha: 0.85))),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
 
-              Get.find<SplashController>().configModel!.addFundStatus! && Get.find<SplashController>().configModel!.digitalPayment! ? Positioned(
-                top: Dimensions.paddingSizeExtremeLarge, right: Get.find<LocalizationController>().isLtr ? 20 : null,
-                left: Get.find<LocalizationController>().isLtr ? null : 10,
-                child: InkWell(
+                    Row(children: [
+                      Flexible(child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          PriceConverter.convertPrice(profileController.userInfoModel!.walletBalance), textDirection: TextDirection.ltr,
+                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: Colors.white),
+                        ),
+                      )),
+
+                      if(canAddFund) ...[
+                        const SizedBox(width: Dimensions.paddingSizeSmall),
+                        JustTheTooltip(
+                          backgroundColor: Colors.black87,
+                          controller: tooltipController,
+                          preferredDirection: AxisDirection.right,
+                          tailLength: 14,
+                          tailBaseWidth: 20,
+                          content: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              'if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button'.tr,
+                              style: robotoRegular.copyWith(color: Colors.white),
+                            ),
+                          ),
+                          child: InkWell(
+                            onTap: () => tooltipController.showTooltip(),
+                            child: const Icon(Icons.info_outline, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ]),
+                  ]),
+                ),
+
+                if(canAddFund) InkWell(
                   onTap: () {
                     Get.dialog(
                       const Dialog(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, child: SizedBox(
@@ -77,14 +82,13 @@ class WalletCardWidget extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).cardColor),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                    child: const Icon(Icons.add),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                    child: Icon(Icons.add, color: Theme.of(context).primaryColor),
                   ),
                 ),
-              ) : const SizedBox(),
-
-            ]),
+              ]),
+            ),
             isDesktop ? const SizedBox() : const SizedBox(height: Dimensions.paddingSizeSmall),
             isDesktop ? const SizedBox(height: Dimensions.paddingSizeDefault) : const SizedBox(),
 

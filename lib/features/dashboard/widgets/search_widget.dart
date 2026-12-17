@@ -20,8 +20,8 @@ class SearchNewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = Theme.of(context).disabledColor.withValues(alpha: 0.18);
-    final Color backgroundColor = Theme.of(context).disabledColor.withValues(alpha: 0.15);
+    final Color borderColor = isPinnedStyle ? Theme.of(context).disabledColor.withValues(alpha: 0.18) : Colors.transparent;
+    final Color backgroundColor = isPinnedStyle ? Theme.of(context).disabledColor.withValues(alpha: 0.15) : Theme.of(context).cardColor;
 
     return GetBuilder<FoodModuleController>(
       init: FoodModuleController(searchTitle: title),
@@ -105,3 +105,6 @@ class SearchNewWidget extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Home search bar. Shows a white pill on the brand header and a soft grey pill when pinned, and opens the search screen when tapped.

@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/models/measurement_unit_model.dart';
 import 'package:sixam_mart/common/widgets/custom_bottom_sheet_widget.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_loader.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/address/domain/models/address_model.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
@@ -119,9 +120,9 @@ class _SetParcelInformationBottomSheetState extends State<SetParcelInformationBo
     return Container(
       width: Dimensions.webMaxWidth,
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: ProfileTokens.of(context).dialogSurface,
         borderRadius: ResponsiveHelper.isMobile(context)
-            ? const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge))
+            ? const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge + 4))
             : const BorderRadius.all(Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       child: GetBuilder<ParcelController>(builder: (parcelController) {
@@ -307,8 +308,15 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      child: Text(label, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall + 2),
+      child: Row(children: [
+        Container(
+          width: 4, height: 16,
+          margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(2)),
+        ),
+        Expanded(child: Text(label, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text))),
+      ]),
     );
   }
 }
@@ -323,31 +331,25 @@ class _ChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).primaryColor;
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall + 2,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
         decoration: BoxDecoration(
-          color: selected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.2),
+          color: selected ? primary : tokens.fieldFill,
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-          border: Border.all(
-            color: selected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.4),
-            width: 0.7,
-          ),
+          border: Border.all(color: selected ? primary : tokens.fieldBorder),
         ),
-        child: Text(
-          label,
-          style: selected ? robotoSemiBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).cardColor,
-          ) : robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-          ),
-        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (selected) ...[
+            const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+            const SizedBox(width: 4),
+          ],
+          Text(label, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: selected ? Colors.white : tokens.text)),
+        ]),
       ),
     );
   }
@@ -364,42 +366,35 @@ class _DimensionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color primary = Theme.of(context).primaryColor;
+    final ProfileTokens tokens = ProfileTokens.of(context);
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault,
-        ),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(
-            color: selected ? primary : Theme.of(context).disabledColor.withValues(alpha: 0.3),
-            width: selected ? 1 : 0.7,
-          ),
+          color: selected ? primary.withValues(alpha: tokens.dark ? 0.18 : 0.07) : tokens.fieldFill,
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          border: Border.all(color: selected ? primary : tokens.cardBorder, width: selected ? 1.5 : 1),
         ),
         child: Row(children: [
+          Container(
+            height: 36, width: 36,
+            decoration: BoxDecoration(color: primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+            child: Icon(Icons.inventory_2_outlined, size: 18, color: primary),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall + 2),
           Expanded(
-            child: Text(
-              name, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: tokens.text)),
+              if (bounds.isNotEmpty)
+                Text(bounds, maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: tokens.textSecondary)),
+            ]),
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
-          if (bounds.isNotEmpty)
-            Text(
-              bounds,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor,
-              ),
-            ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          Icon(
-            selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-            size: 20,
-            color: selected ? primary : Theme.of(context).disabledColor,
-          ),
+          Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked, size: 22, color: selected ? primary : tokens.chevron),
         ]),
       ),
     );

@@ -46,7 +46,11 @@ class CodePickerWidget extends StatefulWidget {
     this.textStyle,
     this.padding = const EdgeInsets.all(8.0),
     this.showCountryOnly = false,
-    this.searchDecoration = const InputDecoration(),
+    this.searchDecoration = const InputDecoration(
+      prefixIcon: Icon(Icons.search), filled: true, isDense: true,
+      contentPadding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Dimensions.radiusLarge)), borderSide: BorderSide.none),
+    ),
     this.searchStyle,
     this.dialogTextStyle,
     this.emptySearchBuilder,
@@ -327,3 +331,7 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
     return child;
   }
 }
+
+// SUMMARY
+// Country code picker used beside phone fields. Shows the selected flag and dial code, and opens the searchable
+// country list as a dialog or bottom sheet with a rounded search box.

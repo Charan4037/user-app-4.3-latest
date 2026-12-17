@@ -174,14 +174,14 @@ class _SearchNewFilterScreenState extends State<SearchNewFilterScreen> {
                           min: 0,
                           max: 1000,
                           divisions: 20,
-                          activeColor: const Color(0xFF14A850),
+                          activeColor: Theme.of(context).primaryColor,
                           onChanged: _updatePriceRange,
                         ),
                         Row(
                           children: <Widget>[
-                            Text(_formatCurrency(_draftFilter.minPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
+                            Text(_formatCurrency(_draftFilter.minPrice), style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
                             const Spacer(),
-                            Text(_formatCurrency(_draftFilter.maxPrice), style: robotoMedium.copyWith(color: const Color(0xFF14A850))),
+                            Text(_formatCurrency(_draftFilter.maxPrice), style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
                           ],
                         ),
                       ],
@@ -452,7 +452,7 @@ class _RadioIndicator extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: isSelected ? const Color(0xFF14A850) : Theme.of(context).disabledColor.withValues(alpha: 0.45),
+          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.45),
           width: 2,
         ),
       ),
@@ -482,10 +482,10 @@ class _CheckboxIndicator extends StatelessWidget {
       height: 26,
       width: 26,
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFF14A850) : Colors.transparent,
+        color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: isSelected ? const Color(0xFF14A850) : Theme.of(context).disabledColor.withValues(alpha: 0.45),
+          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.45),
         ),
       ),
       child: isSelected ? const Icon(Icons.check, size: 18, color: Colors.white) : null,

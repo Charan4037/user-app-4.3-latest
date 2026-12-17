@@ -25,7 +25,7 @@ class MonthlyOrderMenuButton extends StatelessWidget {
         ),
         if(showView) PopupMenuItem<MonthlyOrderMenuAction>(
           value: MonthlyOrderMenuAction.view,
-          child: _MenuRow(label: 'view'.tr, icon: Icons.remove_red_eye, color: Colors.blue),
+          child: _MenuRow(label: 'view'.tr, icon: Icons.remove_red_eye, color: Theme.of(context).primaryColor),
         ),
         PopupMenuItem<MonthlyOrderMenuAction>(
           value: MonthlyOrderMenuAction.remove,

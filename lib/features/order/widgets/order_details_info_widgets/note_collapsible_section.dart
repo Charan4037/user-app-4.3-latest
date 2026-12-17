@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/internacionalization.dart';
+import 'package:get/get.dart';
 import 'package:sixam_mart/features/order/domain/models/order_model.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -33,7 +33,7 @@ class NotesCollapsibleState extends State<NotesCollapsible> {
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
-    const primary = Colors.blueAccent;
+    final primary = Theme.of(context).primaryColor;
     final hasInstruction = NotesCollapsible.isNotBlank(order.deliveryInstruction);
     final hasUnavailable = NotesCollapsible.isNotBlank(order.unavailableItemNote);
     final hasOrderNote = !widget.hideOrderNote && NotesCollapsible.isNotBlank(order.orderNote);
@@ -88,7 +88,7 @@ class NotesCollapsibleState extends State<NotesCollapsible> {
                 turns: _expanded ? 0.5 : 0,
                 duration: _animDuration,
                 curve: _animCurve,
-                child: const Icon(Icons.keyboard_arrow_down, size: 20, color: primary),
+                child: Icon(Icons.keyboard_arrow_down, size: 20, color: primary),
               ),
             ]),
           ),
@@ -118,7 +118,7 @@ class OrderInstructionPanel extends StatelessWidget {
 }
 
 class _BlueNotesPanel extends StatelessWidget {
-  static final Color color = Colors.blue.shade100.withAlpha(60);
+  static final Color color = Get.theme.primaryColor.withAlpha(24);
 
   final String? instruction;
   final String? unavailable;

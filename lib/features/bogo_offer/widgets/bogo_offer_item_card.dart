@@ -37,7 +37,7 @@ class BogoOfferItemCard extends StatelessWidget {
 
             if(offer.offerLabel != null && offer.offerLabel!.isNotEmpty) ...[
               Text(offer.offerLabel!.toUpperCase(), style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Colors.blueAccent)),
+                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor)),
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
             ],
 

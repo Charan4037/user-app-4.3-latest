@@ -52,13 +52,13 @@ class _HtmlViewerScreenState extends State<HtmlViewerScreen> {
                 FooterView(child: Ink(
                   width: Dimensions.webMaxWidth,
                   color: Theme.of(context).cardColor,
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
 
                     HtmlWidget(
                       htmlController.htmlText ?? '',
                       key: Key(widget.htmlType.toString()),
-                      textStyle: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6)),
+                      textStyle: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8)),
                       onTapUrl: (String url){
                         return launchUrlString(url);
                       },

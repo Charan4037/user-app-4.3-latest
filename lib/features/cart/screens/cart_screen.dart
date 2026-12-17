@@ -778,7 +778,7 @@ class _CartScreenState extends State<CartScreen> {
                     final Item item = suggestedItems![index];
                     return CustomInkWell(
                       onTap: () => Get.find<ItemController>().navigateToItemPage(item, context),
-                      child: DishCard(item: item, width: cardWidth, isBorder: true, index: index),
+                      child: DishCard(item: item, width: cardWidth, index: index),
                     );
                   },
                 ),

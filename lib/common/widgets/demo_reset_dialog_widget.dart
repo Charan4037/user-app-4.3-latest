@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
@@ -17,43 +18,31 @@ class _DemoResetDialogWidgetState extends State<DemoResetDialogWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
-      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeExtremeLarge),
-      clipBehavior: Clip.antiAliasWithSaveLayer,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          color: Theme.of(context).cardColor,
-        ),
-        width: 500,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.error_outline, color: Theme.of(context).primaryColor, size: 55),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
+    final ProfileTokens t = ProfileTokens.of(context);
 
-          Text('session_time_out'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge)),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
+    return DialogFrame(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const DialogBadge(icon: Icons.timer_outlined),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          Text(
-            'though_it_is_demo_text'.tr,
-            textAlign: TextAlign.center,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeExtraOverLarge),
+        Text('session_time_out'.tr, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          CustomButton(isLoading: _isLoading, buttonText: 'okay'.tr, onPressed: () async {
-            setState(() {
-              _isLoading = true;
-            });
+        Text('though_it_is_demo_text'.tr, textAlign: TextAlign.center, style: robotoRegular.copyWith(color: t.textSecondary)),
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+        _isLoading ? const SizedBox(height: 48, child: Center(child: CircularProgressIndicator())) : DialogButtons(
+          primaryText: 'okay'.tr,
+          onPrimary: () async {
+            setState(() => _isLoading = true);
             await Get.find<SplashController>().getConfigData(fromDemoReset: true);
-
-            setState(() {
-              _isLoading = false;
-            });
-          }),
-        ]),
-      ),
+            setState(() => _isLoading = false);
+          },
+        ),
+      ]),
     );
   }
 }
+
+// SUMMARY
+// Dialog shown when the demo session times out. Explains the reset and reloads the app configuration when the user taps okay.

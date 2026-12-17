@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
 import 'package:sixam_mart/common/widgets/title_widget.dart';
 import 'package:sixam_mart/common/widgets/featured_store_card.dart';
@@ -24,6 +25,7 @@ class ExploreRestaurantSection extends StatelessWidget {
     return MultiSliver(
       children: [
         sliverPadX(child: TitleWidget(title: (title ?? 'explore_restaurant').tr)),
+        sliverGepY(value: Dimensions.paddingSizeSmall),
         SliverPersistentHeader(
           pinned: true,
           delegate: FoodModuleExploreRestaurantFilterHeaderDelegate(filterKey: exploreRestaurantKey),
@@ -198,21 +200,22 @@ class _ExploreFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens tokens = ProfileTokens.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
         decoration: BoxDecoration(
-          color: isSelected ? Theme.of(context).primaryColor : null,
+          color: isSelected ? Theme.of(context).primaryColor : tokens.card,
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-          border: isSelected ? null : Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.5), width: 0.5),
+          border: Border.all(color: isSelected ? Theme.of(context).primaryColor : tokens.cardBorder),
         ),
         child: Text(
           label,
           style: robotoMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
-            color: isSelected ? Colors.white : Theme.of(context).hintColor,
+            color: isSelected ? Colors.white : tokens.textSecondary,
           ),
         ),
       ),

@@ -121,7 +121,7 @@ class _HomeNewModuleSectionWidgetState extends State<HomeNewModuleSectionWidget>
                   Text(
                     _isExpanded ? 'see_less'.tr : 'see_more'.tr,
                     style: robotoSemiBold.copyWith(
-                      color: Colors.blueAccent,
+                      color: Theme.of(context).primaryColor,
                       fontSize: Dimensions.fontSizeDefault,
                     ),
                   ),
@@ -355,14 +355,18 @@ class _ModuleCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      module.title,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeExtraLarge,
-                        color: Theme.of(context).textTheme.bodyLarge!.color,
+                    // Fixed-height card: a wrapped title would push it into overflow on narrow screens.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        module.title,
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.fontSizeExtraLarge,
+                          color: Theme.of(context).textTheme.bodyLarge!.color,
+                        ),
+                        maxLines: 1,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
 
@@ -649,3 +653,6 @@ class _ModuleSectionShimmer extends StatelessWidget {
     );
   }
 }
+
+// SUMMARY
+// Home module picker: a grid of module cards (grocery, pharmacy, food, parcel and more) with a see-more toggle. Each card shows the module name, short text, icon and delivery pills, and opens that module when tapped.

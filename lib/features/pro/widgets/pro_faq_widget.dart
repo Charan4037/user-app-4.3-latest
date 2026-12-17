@@ -3,6 +3,7 @@ import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 
 class ProFaqWidget extends StatefulWidget {
   final List<ProFaqModel>? faqList;
@@ -22,7 +23,7 @@ class _ProFaqWidgetState extends State<ProFaqWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('frequently_asked_questions'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+        Text('frequently_asked_questions'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: ProfileTokens.of(context).text)),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         ...items.asMap().entries.map((e) => _buildFaqItem(context, e.key, e.value)),
       ],
@@ -40,10 +41,10 @@ class _ProFaqWidgetState extends State<ProFaqWidget> {
             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
             child: Row(
               children: [
-                Expanded(child: Text(item.question ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault))),
+                Expanded(child: Text(item.question ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text))),
                 Icon(
                   isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                  color: Theme.of(context).hintColor,
+                  color: ProfileTokens.of(context).chevron,
                 ),
               ],
             ),
@@ -52,10 +53,13 @@ class _ProFaqWidgetState extends State<ProFaqWidget> {
         if (isExpanded)
           Padding(
             padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-            child: Text(item.answer ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+            child: Text(item.answer ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).textSecondary, height: 1.4)),
           ),
-        Divider(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), height: 1),
+        Divider(color: ProfileTokens.of(context).divider, height: 1),
       ],
     );
   }
 }
+
+// SUMMARY
+// Frequently asked questions list for the subscription page. Each question expands to show its answer.

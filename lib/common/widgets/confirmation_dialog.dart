@@ -1,10 +1,10 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/dialog_frame_widget.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/order/controllers/order_controller.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
-import 'package:sixam_mart/common/widgets/custom_button.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   final String icon;
@@ -18,60 +18,34 @@ class ConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
-      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeExtremeLarge),
-      clipBehavior: Clip.antiAliasWithSaveLayer,
-      child: PointerInterceptor(
-        child: SizedBox(width: 500, child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+    final ProfileTokens t = ProfileTokens.of(context);
 
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-              child: Image.asset(icon, width: 50, height: 50, color: Theme.of(context).primaryColor),
-            ),
+    return DialogFrame(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        DialogBadge(asset: icon),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
 
-            title != null ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: Text(
-                title!, textAlign: TextAlign.center,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Colors.red),
-              ),
-            ) : const SizedBox(),
+        if(title != null) ...[
+          Text(title!, textAlign: TextAlign.center, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: t.text)),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+        ],
 
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-              child: Text(description, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+        Text(description, textAlign: TextAlign.center, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: t.textSecondary)),
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-            GetBuilder<OrderController>(builder: (orderController) {
-              return !orderController.isLoading ? Row(children: [
-                Expanded(child: TextButton(
-                  onPressed: () => isLogOut ? onYesPressed() : onNoPressed != null ? onNoPressed!() : Get.back(),
-                  style: TextButton.styleFrom(
-                    backgroundColor: Theme.of(context).disabledColor.withValues(alpha: 0.3), minimumSize: const Size(Dimensions.webMaxWidth, 50), padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
-                  ),
-                  child: Text(
-                    isLogOut ? 'yes'.tr : 'no'.tr, textAlign: TextAlign.center,
-                    style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color),
-                  ),
-                )),
-                const SizedBox(width: Dimensions.paddingSizeLarge),
-
-                Expanded(child: CustomButton(
-                  buttonText: isLogOut ? 'no'.tr : 'yes'.tr,
-                  onPressed: () => isLogOut ? Get.back() : onYesPressed(),
-                  radius: Dimensions.radiusSmall, height: 50,
-                )),
-              ]) : const Center(child: CircularProgressIndicator());
-            }),
-
-          ]),
-        )),
-      ),
+        GetBuilder<OrderController>(builder: (orderController) {
+          return !orderController.isLoading ? DialogButtons(
+            secondaryText: isLogOut ? 'yes'.tr : 'no'.tr,
+            onSecondary: () => isLogOut ? onYesPressed() : onNoPressed != null ? onNoPressed!() : Get.back(),
+            primaryText: isLogOut ? 'no'.tr : 'yes'.tr,
+            onPrimary: () => isLogOut ? Get.back() : onYesPressed(),
+          ) : const Center(child: CircularProgressIndicator());
+        }),
+      ]),
     );
   }
 }
+
+// SUMMARY
+// Yes or no confirmation dialog with an icon badge, optional title and a message. For log out the buttons swap so
+// the safe choice stays the filled one.

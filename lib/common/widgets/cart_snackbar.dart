@@ -15,7 +15,7 @@ void showCartSnackBar() {
 
   Get.showSnackbar(GetSnackBar(
     snackPosition: SnackPosition.BOTTOM,
-    backgroundColor: const Color(0xFF039D55),
+    backgroundColor: Get.theme.primaryColor,
     borderRadius: Dimensions.radiusDefault,
     margin: EdgeInsets.fromLTRB(
       Dimensions.paddingSizeDefault,

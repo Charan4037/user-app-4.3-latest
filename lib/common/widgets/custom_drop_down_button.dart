@@ -1,6 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 
@@ -61,21 +62,23 @@ class _CustomDropdownButtonState extends State<CustomDropdownButton> {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileTokens t = ProfileTokens.of(context);
+
     return Container(
       decoration: BoxDecoration(
-        color: widget.backgroundColor ?? Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(widget.borderRadius ?? Dimensions.radiusDefault),
+        color: widget.backgroundColor ?? t.fieldFill,
+        borderRadius: BorderRadius.circular(widget.borderRadius ?? Dimensions.radiusLarge),
       ),
       child: DropdownButtonFormField2<String>(
 
         isExpanded: true,
         decoration: InputDecoration(
           contentPadding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          focusedBorder: _border(),
-          enabledBorder: _border(),
-          disabledBorder: _border(),
-          focusedErrorBorder: _border(),
-          errorBorder: _border(),
+          focusedBorder: _border(t.brand, 1.6),
+          enabledBorder: _border(t.fieldBorder, 1.2),
+          disabledBorder: _border(t.fieldBorder, 1.2),
+          focusedErrorBorder: _border(Theme.of(context).colorScheme.error, 1.6),
+          errorBorder: _border(Theme.of(context).colorScheme.error, 1.2),
         ),
         hint: Text(
           widget.hintText ?? 'select_an_option'.tr,
@@ -116,12 +119,14 @@ class _CustomDropdownButtonState extends State<CustomDropdownButton> {
           padding: EdgeInsets.only(right: widget.arrowRightPadding),
         ),
         iconStyleData: IconStyleData(
-          icon: widget.iconWidget ?? Icon(Icons.keyboard_arrow_down, color: Theme.of(context).disabledColor, size: 30),
+          icon: widget.iconWidget ?? Icon(Icons.keyboard_arrow_down, color: Theme.of(context).disabledColor, size: 28),
         ),
         dropdownStyleData: DropdownStyleData(
           maxHeight: 300,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            color: t.card,
+            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+            border: Border.all(color: t.cardBorder),
           ),
         ),
         menuItemStyleData: const MenuItemStyleData(
@@ -131,10 +136,10 @@ class _CustomDropdownButtonState extends State<CustomDropdownButton> {
     );
   }
 
-  OutlineInputBorder _border() {
+  OutlineInputBorder _border(Color color, double width) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius ?? Dimensions.radiusDefault)),
-      borderSide: BorderSide(width: 1, color: widget.isBorder ? Theme.of(context).disabledColor.withValues(alpha: 0.2) : Colors.transparent),
+      borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius ?? Dimensions.radiusLarge)),
+      borderSide: widget.isBorder ? BorderSide(width: width, color: color) : BorderSide.none,
     );
   }
 }

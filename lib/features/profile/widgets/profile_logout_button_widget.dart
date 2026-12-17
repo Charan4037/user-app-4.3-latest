@@ -25,8 +25,7 @@ class ProfileLogoutButtonWidget extends StatelessWidget {
     return GetBuilder<ProfileController>(builder: (profileController) {
       final bool isLoggedIn = AuthHelper.isLoggedIn();
 
-      return InkWell(
-        onTap: () async {
+      Future<void> onPressed() async {
           if (isLoggedIn) {
           showModalBottomSheet(
             context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
@@ -58,24 +57,38 @@ class ProfileLogoutButtonWidget extends StatelessWidget {
             Get.find<ProfileController>().getUserInfo();
           }
         }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.logout, size: 18, color: Colors.red,
+      }
+
+      final Color color = isLoggedIn ? Theme.of(context).colorScheme.error : Theme.of(context).primaryColor;
+
+      return Padding(
+        padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtremeLarge),
+        child: Center(
+          child: FractionallySizedBox(
+            widthFactor: 0.75,
+            child: SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: onPressed,
+                icon: Icon(isLoggedIn ? Icons.logout_rounded : Icons.login_rounded, size: 22),
+                label: Text(isLoggedIn ? 'logout'.tr : 'sign_in'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: color,
+                  backgroundColor: color.withValues(alpha: 0.08),
+                  side: BorderSide(color: color, width: 1.5),
+                  shape: const StadiumBorder(),
+                  textStyle: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+                ),
+              ),
             ),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            Text(
-              isLoggedIn ? 'logout'.tr : 'sign_in'.tr,
-              style: robotoSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-            ),
-          ],
+          ),
         ),
-      ),
       );
     });
   }
 }
+
+// SUMMARY
+// Rounded outlined button at the bottom of the profile page, three-quarters of the screen wide. Shows a
+// red Logout for a signed-in customer, opening the confirmation sheet and clearing their session, and a
+// green Sign In for a guest, opening sign-in.

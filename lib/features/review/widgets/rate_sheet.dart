@@ -107,7 +107,7 @@ class _RateSheetState extends State<RateSheet> {
       if(star == rating)
         Text(
           _ratingLabels[star - 1].tr.replaceAll('!', ''), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.blue.shade600),
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
         ),
     ]));
   }

@@ -175,7 +175,7 @@ class _BogoOfferDetailsBottomSheetState extends State<BogoOfferDetailsBottomShee
                         children: [
                           Text(offerLabel.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge, color: Colors.blueAccent)),
+                              fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor)),
                           if(widget.validUntil != null) ...[
                             const SizedBox(height: 2),
                             Text('${'valid_until'.tr} : ${widget.validUntil}', maxLines: 1, overflow: TextOverflow.ellipsis,

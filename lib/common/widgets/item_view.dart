@@ -188,7 +188,7 @@ class NewOnShimmerView extends StatelessWidget {
                       const SizedBox(height: 2),
 
                       Row(children: [
-                        const Icon(Icons.location_on_outlined, color: Colors.blue, size: 15),
+                        Icon(Icons.location_on_outlined, color: Theme.of(context).primaryColor, size: 15),
                         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                         Expanded(
                           child: Container(

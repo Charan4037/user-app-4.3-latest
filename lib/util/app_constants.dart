@@ -16,7 +16,8 @@ class AppConstants {
   static const String pusherBroadcastUrl = '/api/v1/broadcasting/user-auth';
   static const String notificationSocketAuthUri = '/broadcasting/auth';
 
-  static const String baseUrl = 'https://app.sannip.com';
+  // static const String baseUrl = 'https://app.sannip.com';
+  static const String baseUrl = 'https://6ammart-admin.6amtech.com';
   static const String categoryUri = '/api/v1/categories';
   static const String topCategoriesUri = '/api/v1/categories/top';
   static const String trendingSearchesUri = '/api/v1/trending-searches';

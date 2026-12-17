@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart/common/controllers/theme_controller.dart';
+import 'package:sixam_mart/common/widgets/profile_tokens.dart';
 import 'package:sixam_mart/features/pro/controllers/pro_controller.dart';
 import 'package:sixam_mart/features/pro/domain/models/pro_active_offer_model.dart';
 import 'package:sixam_mart/features/pro/widgets/pro_subscription_actions_widget.dart';
@@ -19,43 +19,34 @@ class ProActiveCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context, ) {
     final ProActivePlanDetails? details = activeOfferModel?.planDetails;
+    final ProfileTokens t = ProfileTokens.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('my_subscription'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.2)),
-          ),
+          decoration: t.cardDecoration(),
           child: Column(children: [
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
               decoration: BoxDecoration(
-                color: Get.find<ThemeController>().darkTheme ?  Colors.deepPurpleAccent.withValues(alpha: .2) : const Color(0xFFE1D3FF),
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                boxShadow: [BoxShadow(
-                    color: Get.find<ThemeController>().darkTheme ?  Colors.deepPurpleAccent.withValues(alpha: .2) : const Color(0xFFB794F6).withValues(alpha: 0.25),
-                    blurRadius: 16, offset: const Offset(0, 8))],
+                color: Color.lerp(t.brand, Colors.black, 0.78),
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(
                     child: Text(
                       details?.planName ?? 'monthly_package'.tr,
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.white),
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 6),
-                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
-                    child: Text('active'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.green)),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge * 2)),
+                    child: Text('active'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: const Color(0xFF1B7F4B))),
                   ),
                 ]),
                 const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -72,12 +63,11 @@ class ProActiveCardWidget extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.15)),
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                border: Border.all(color: t.cardBorder),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('plan_details'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
+                Text('plan_details'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: t.text)),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 _buildDetailRow(context, Icons.calendar_today_outlined, 'active_since'.tr, _formatDate(details?.startAt)),
                 _buildDetailRow(context, Icons.calendar_today_outlined, 'expires_on'.tr, _formatDate(details?.endAt)),
@@ -102,13 +92,13 @@ class ProActiveCardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.55),
+        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color?.withAlpha(150))),
+        Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white70)),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(value, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
+        Text(value, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.white)),
       ]),
     );
   }
@@ -116,17 +106,17 @@ class ProActiveCardWidget extends StatelessWidget {
   Widget _buildDetailRow(BuildContext context, IconData icon, String title, String value, {bool showDivider = true}) {
     return Column(children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, color: Theme.of(context).hintColor, size: 22),
+        Icon(icon, color: ProfileTokens.of(context).brand, size: 22),
         const SizedBox(width: Dimensions.paddingSizeDefault),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+          Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).textMuted)),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Text(value, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+          Text(value, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text)),
         ])),
       ]),
       if (showDivider) Padding(
         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-        child: Divider(color: Theme.of(context).disabledColor.withValues(alpha: 0.2), height: 1),
+        child: Divider(color: ProfileTokens.of(context).divider, height: 1),
       ),
     ]);
   }
@@ -137,13 +127,13 @@ class ProActiveCardWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: Theme.of(context).disabledColor.withValues(alpha: 0.15)),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+        border: Border.all(color: ProfileTokens.of(context).cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('package_benefits'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
+          Text('package_benefits'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text)),
           const SizedBox(height: Dimensions.paddingSizeDefault),
           if (items.isEmpty)
             _buildNoBenefitsBanner(context)
@@ -156,16 +146,16 @@ class ProActiveCardWidget extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
                   width: 8, height: 8,
-                  decoration: const BoxDecoration(color: Color(0xFF4CAF50), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: ProfileTokens.of(context).brand, shape: BoxShape.circle),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item['title']!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+                      Text(item['title']!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: ProfileTokens.of(context).text)),
                       if (item['subtitle']!.isNotEmpty)
-                        Text(item['subtitle']!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+                        Text(item['subtitle']!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).textSecondary)),
                     ],
                   ),
                 ),
@@ -193,7 +183,7 @@ class ProActiveCardWidget extends StatelessWidget {
         const SizedBox(width: Dimensions.paddingSizeSmall),
 
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('no_benefits_available_for_this_module'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+          Text('no_benefits_available_for_this_module'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: ProfileTokens.of(context).text)),
           const SizedBox(height: 2),
 
           Text(
@@ -241,3 +231,7 @@ class ProActiveCardWidget extends StatelessWidget {
     return paidBy.replaceAll('_', ' ').capitalizeFirst ?? paidBy;
   }
 }
+
+// SUMMARY
+// Active subscription card: the plan name with an Active tag, total saved and orders placed, the plan dates and payer,
+// the package benefits, and the cancel and renew buttons.
